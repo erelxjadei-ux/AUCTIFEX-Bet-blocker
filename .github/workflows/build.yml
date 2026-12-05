@@ -23,6 +23,12 @@ jobs:
         with:
           gradle-version: 8.9
 
+      - name: Download fonts
+        run: |
+          mkdir -p app/src/main/res/font
+          curl -fsSL -o app/src/main/res/font/audiowide.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/audiowide/Audiowide-Regular.ttf"
+          curl -fsSL -o app/src/main/res/font/exo2.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/exo2/Exo2%5Bwght%5D.ttf"
+
       - name: Build debug APK
         run: gradle assembleDebug --no-daemon
 
@@ -33,5 +39,5 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: BetBlockerNG build ${{ github.run_number }}
+          name: AUCTIFEX Bet Blocker build ${{ github.run_number }}
           files: BetBlockerNG.apk

@@ -2,7 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <application
-        android:label="BetBlockerNG"
+        android:label="AUCTIFEX Bet Blocker"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
         android:theme="@style/Theme.BetBlockerNG"
         android:allowBackup="false">
         <activity
@@ -15,4 +17,4 @@
         </activity>
     </application>
 
-</manifest>
+</manifest>>
