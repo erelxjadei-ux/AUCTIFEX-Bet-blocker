@@ -24,7 +24,6 @@ class BlockerService : AccessibilityService() {
 
     private fun isSystemScreen(pkg: String): Boolean =
         pkg.contains("settings") ||
-            pkg.contains("packageinstaller") ||
             pkg.contains("permissioncontroller")
 
     private fun mentionsUs(node: AccessibilityNodeInfo?, depth: Int): Boolean {

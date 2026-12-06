@@ -304,8 +304,8 @@ fun AppsScreen(padding: PaddingValues) {
         }
         item { AccessibilityCard() }
         item { AdminCard() }
-        items(brands) { brand ->
-            val remaining = remember(tick) { LockStore.remainingMs(context, brand.name) }
+        items(brands, key = { it.name }) { brand ->
+            val remaining = remember(tick, brand.name) { LockStore.remainingMs(context, brand.name) }
             val found = result?.get(brand.name).orEmpty()
             Card(
                 modifier = Modifier.fillMaxWidth(),
