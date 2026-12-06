@@ -2,23 +2,145 @@ package ng.betblocker
 
 import android.content.Context
 
+enum class ExitState { NONE, WAITING, APPROVED }
+
 object LockStore {
+    const val HOUR = 60L * 60 * 1000
+    const val DAY = 24L * HOUR
+    const val EXIT_WAIT = 36L * HOUR
+    const val EXIT_FINAL = HOUR
+    const val COOLDOWN = 24L * HOUR
+    const val MIN_REASON = 20
+
     private fun prefs(c: Context) =
         c.getSharedPreferences("locks", Context.MODE_PRIVATE)
 
-    fun endTime(c: Context, brand: String): Long =
-        prefs(c).getLong("app_$brand", 0L)
+    private fun now(c: Context): Long = TrustedClock.now(c)
+
+    private fun clearExit(c: Context, brand: String) {
+        prefs(c).edit()
+            .remove("exit_start_$brand")
+            .remove("exit_reason_$brand")
+            .apply()
+        ExitNotifier.cancel(c, brand)
+    }
+
+    // Finishes an exit request once its time is up, or drops it if the lock ended.
+    private fun settle(c: Context, brand: String) {
+        val p = prefs(c)
+        val exitStart = p.getLong("exit_start_$brand", 0L)
+        if (exitStart == 0L) return
+        val t = now(c)
+        val end = p.getLong("app_$brand", 0L)
+        if (t >= exitStart + EXIT_WAIT + EXIT_FINAL) {
+            p.edit().remove("app_$brand").remove("start_$brand").apply()
+            clearExit(c, brand)
+        } else if (end <= t) {
+            clearExit(c, brand)
+        }
+    }
+
+    fun endTime(c: Context, brand: String): Long {
+        settle(c, brand)
+        return prefs(c).getLong("app_$brand", 0L)
+    }
 
     fun remainingMs(c: Context, brand: String): Long =
-        maxOf(0L, endTime(c, brand) - System.currentTimeMillis())
+        maxOf(0L, endTime(c, brand) - now(c))
 
     fun isLocked(c: Context, brand: String): Boolean =
         remainingMs(c, brand) > 0
 
+    fun lockedForMs(c: Context, brand: String): Long {
+        val s = prefs(c).getLong("start_$brand", 0L)
+        return if (s == 0L) 0L else maxOf(0L, now(c) - s)
+    }
+
     // Starts from now, or adds on top of an existing lock. Never shortens.
+    // Adding time also cancels any waiting exit request.
     fun lockForMs(c: Context, brand: String, ms: Long) {
         if (ms <= 0) return
-        val base = maxOf(System.currentTimeMillis(), endTime(c, brand))
-        prefs(c).edit().putLong("app_$brand", base + ms).apply()
+        val t = now(c)
+        val end = endTime(c, brand)
+        val p = prefs(c)
+        val e = p.edit()
+        if (end <= t) e.putLong("start_$brand", t)
+        e.putLong("app_$brand", maxOf(t, end) + ms)
+        e.apply()
+        if (p.getLong("exit_start_$brand", 0L) != 0L) clearExit(c, brand)
     }
+
+    fun exitState(c: Context, brand: String): ExitState {
+        settle(c, brand)
+        val s = prefs(c).getLong("exit_start_$brand", 0L)
+        if (s == 0L) return ExitState.NONE
+        return if (now(c) < s + EXIT_WAIT) ExitState.WAITING else ExitState.APPROVED
+    }
+
+    fun exitReason(c: Context, brand: String): String =
+        prefs(c).getString("exit_reason_$brand", "") ?: ""
+
+    fun approvalRemainingMs(c: Context, brand: String): Long {
+        val s = prefs(c).getLong("exit_start_$brand", 0L)
+        return if (s == 0L) 0L else maxOf(0L, s + EXIT_WAIT - now(c))
+    }
+
+    fun releaseRemainingMs(c: Context, brand: String): Long {
+        val s = prefs(c).getLong("exit_start_$brand", 0L)
+        return if (s == 0L) 0L else maxOf(0L, s + EXIT_WAIT + EXIT_FINAL - now(c))
+    }
+
+    fun cooldownRemainingMs(c: Context, brand: String): Long =
+        maxOf(0L, prefs(c).getLong("cooldown_$brand", 0L) - now(c))
+
+    fun requestExit(c: Context, brand: String, reason: String): Boolean {
+        val r = reason.trim()
+        if (r.length < MIN_REASON) return false
+        if (!isLocked(c, brand)) return false
+        if (exitState(c, brand) != ExitState.NONE) return false
+        if (cooldownRemainingMs(c, brand) > 0) return false
+
+        val t = now(c)
+        prefs(c).edit()
+            .putLong("exit_start_$brand", t)
+            .putString("exit_reason_$brand", r)
+            .apply()
+        addHistory(c, brand, r, t)
+        ExitNotifier.schedule(
+            c, brand, "approved", t + EXIT_WAIT,
+            "Exit request approved",
+            "$brand: the lock lifts in 1 hour. You can still cancel."
+        )
+        ExitNotifier.schedule(
+            c, brand, "released", t + EXIT_WAIT + EXIT_FINAL,
+            "$brand is unlocked",
+            "Your lock has lifted."
+        )
+        return true
+    }
+
+    fun cancelExit(c: Context, brand: String) {
+        if (exitState(c, brand) == ExitState.NONE) return
+        clearExit(c, brand)
+        prefs(c).edit().putLong("cooldown_$brand", now(c) + COOLDOWN).apply()
+    }
+
+    private fun addHistory(c: Context, brand: String, reason: String, t: Long) {
+        val clean = reason.replace("\n", " ").replace("\t", " ")
+        val old = prefs(c).getString("history", "") ?: ""
+        val line = "$t\t$brand\t$clean"
+        prefs(c).edit()
+            .putString("history", if (old.isEmpty()) line else line + "\n" + old)
+            .apply()
+    }
+
+    fun history(c: Context): List<Triple<Long, String, String>> =
+        (prefs(c).getString("history", "") ?: "")
+            .split("\n")
+            .filter { it.isNotBlank() }
+            .mapNotNull { line ->
+                val a = line.split("\t")
+                if (a.size >= 3) Triple(a[0].toLongOrNull() ?: 0L, a[1], a.drop(2).joinToString(" "))
+                else null
+            }
 }

@@ -2,10 +2,15 @@
 
 package ng.betblocker
 
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -21,6 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 
 private val NeonBlue = Color(0xFF00B7FF)
 private val NeonPink = Color(0xFFFF2BD6)
@@ -81,6 +87,19 @@ private fun AuctifexApp() {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("settings", Context.MODE_PRIVATE) }
     var useDeviceFont by remember { mutableStateOf(prefs.getBoolean("device_font", false)) }
+
+    val notifLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { }
+    LaunchedEffect(Unit) {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(
+                context, Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
 
     val colors = darkColorScheme(
         primary = NeonBlue,
@@ -161,6 +180,8 @@ private fun AuctifexApp() {
         ) { padding ->
             if (page == null && tab == Tab.Apps) {
                 AppsScreen(padding)
+            } else if (page == "Progress") {
+                ProgressScreen(padding)
             } else if (page == "Debug") {
                 DebugScreen(padding)
             } else if (page == "Settings") {
@@ -219,3 +240,4 @@ private fun SettingsPage(
         }
     }
 }
+                                    

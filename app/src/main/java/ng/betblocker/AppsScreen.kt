@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.drawable.toBitmap
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 private const val HOUR_MS = 60L * 60 * 1000
@@ -30,6 +31,13 @@ private fun timeLeft(ms: Long): String {
     val days = ms / DAY_MS
     val hours = (ms % DAY_MS) / HOUR_MS
     return if (days > 0) "${days}d ${hours}h left" else "${maxOf(1L, hours)}h left"
+}
+
+private fun fmt(ms: Long): String {
+    val totalMin = maxOf(1L, ms / 60000)
+    val h = totalMin / 60
+    val m = totalMin % 60
+    return if (h > 0) "${h}h ${m}m" else "${m}m"
 }
 
 @Composable
@@ -89,8 +97,8 @@ private fun LockDialog(
         text = {
             Column {
                 Text(
-                    if (extending) "Choose how much time to add. You can add more, never less."
-                    else "Choose how long to lock. The minimum is 30 days. It can't be removed early."
+                    if (extending) "Choose how much time to add. You can add more, never less. Adding time also cancels any waiting exit request."
+                    else "Choose how long to lock. The minimum is 30 days. It can only be lifted by an emergency exit."
                 )
                 Spacer(Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -138,12 +146,128 @@ private fun LockDialog(
 }
 
 @Composable
+private fun ExitDialog(
+    brandName: String,
+    onDismiss: () -> Unit,
+    onSubmit: (String) -> Unit
+) {
+    var reason by remember { mutableStateOf("") }
+    val count = reason.trim().length
+    val ok = count >= LockStore.MIN_REASON
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Emergency exit: $brandName") },
+        text = {
+            Column {
+                Text(
+                    "Tell us why you want out. The lock stays fully active for 36 hours, then one more hour before it lifts. You can cancel any time before that."
+                )
+                Spacer(Modifier.height(12.dp))
+                OutlinedTextField(
+                    value = reason,
+                    onValueChange = { reason = it.take(300) },
+                    label = { Text("Your reason") },
+                    minLines = 3,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Text(
+                    "$count / ${LockStore.MIN_REASON} characters minimum",
+                    fontSize = 12.sp,
+                    color = if (ok) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.secondary
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(enabled = ok, onClick = { onSubmit(reason) }) { Text("Submit") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
+    )
+}
+
+@Composable
+private fun ExitSection(brand: Brand, tick: Int, onChanged: () -> Unit) {
+    val context = LocalContext.current
+    var showDialog by remember { mutableStateOf(false) }
+    val state = remember(tick) { LockStore.exitState(context, brand.name) }
+    val cooldown = remember(tick) { LockStore.cooldownRemainingMs(context, brand.name) }
+    val toApproval = remember(tick) { LockStore.approvalRemainingMs(context, brand.name) }
+    val toRelease = remember(tick) { LockStore.releaseRemainingMs(context, brand.name) }
+    val reason = remember(tick) { LockStore.exitReason(context, brand.name) }
+    val lockedDays = remember(tick) { LockStore.lockedForMs(context, brand.name) / DAY_MS }
+
+    Column {
+        when (state) {
+            ExitState.NONE -> {
+                if (cooldown > 0) {
+                    Text(
+                        "You can ask for an exit again in ${fmt(cooldown)}.",
+                        fontSize = 12.sp,
+                        color = Soft
+                    )
+                } else {
+                    OutlinedButton(onClick = { showDialog = true }) {
+                        Text("Emergency exit")
+                    }
+                }
+            }
+            else -> {
+                Text(
+                    if (state == ExitState.WAITING)
+                        "Exit requested. Approval in ${fmt(toApproval)}."
+                    else
+                        "Request approved. The lock lifts in ${fmt(toRelease)}.",
+                    color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    "You wrote: \"$reason\"",
+                    color = Color.White,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    "You've been locked for $lockedDays days so far.",
+                    fontSize = 12.sp,
+                    color = Soft
+                )
+                Spacer(Modifier.height(4.dp))
+                OutlinedButton(onClick = {
+                    LockStore.cancelExit(context, brand.name)
+                    onChanged()
+                }) { Text("Cancel request") }
+            }
+        }
+    }
+
+    if (showDialog) {
+        ExitDialog(
+            brandName = brand.name,
+            onDismiss = { showDialog = false },
+            onSubmit = { text ->
+                LockStore.requestExit(context, brand.name, text)
+                showDialog = false
+                onChanged()
+            }
+        )
+    }
+}
+
+@Composable
 fun AppsScreen(padding: PaddingValues) {
     val context = LocalContext.current
     val pm = context.packageManager
     var tick by remember { mutableStateOf(0) }
     var dialogBrand by remember { mutableStateOf<Brand?>(null) }
     var scan by remember { mutableStateOf<Map<String, List<String>>?>(null) }
+
+    // Refresh the countdowns every 30 seconds.
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(30000)
+            tick++
+        }
+    }
 
     // Scan installed apps in the background so the screen never freezes.
     LaunchedEffect(Unit) {
@@ -231,6 +355,10 @@ fun AppsScreen(padding: PaddingValues) {
                         fontSize = 12.sp,
                         color = Soft
                     )
+                    if (remaining > 0) {
+                        Spacer(Modifier.height(8.dp))
+                        ExitSection(brand, tick) { tick++ }
+                    }
                 }
             }
         }
