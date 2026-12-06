@@ -39,7 +39,7 @@ class BlockerService : AccessibilityService() {
 
     // While a lock is active, settings screens that show this app are closed.
     private fun guardCheck() {
-        if (!LockStore.anyLocked(this)) return
+        if (!LockStore.anyLocked(this) || !AdminHelper.isActive(this)) return
         val root = rootInActiveWindow ?: return
         val pkg = root.packageName?.toString()?.lowercase() ?: return
         if (!isSystemScreen(pkg)) return
