@@ -114,7 +114,7 @@ private fun AuctifexApp() {
                     navigationIcon = {
                         if (page != null) {
                             TextButton(onClick = { page = null }) {
-                                Text("←", fontSize = 22.sp, color = NeonPink)
+                                Text("Back", fontSize = 14.sp, color = NeonPink)
                             }
                         }
                     },

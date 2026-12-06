@@ -15,15 +15,17 @@ data class Brand(
 }
 
 object Blocklist {
-    // Unverified starter list. Keywords catch real package names and clones.
+    // SportyBet and Football.com package names are verified on a real phone.
+    // The others are unverified guesses, and keywords catch them anyway.
     val brands = listOf(
-        Brand("SportyBet", listOf("sportybet"), listOf("com.sportybet.android")),
+        Brand("SportyBet", listOf("sportybet"),
+            listOf("com.sportybet.android.gp", "com.sportybet.android")),
         Brand("Bet9ja", listOf("bet9ja"), listOf("com.bet9ja.android")),
         Brand("BetKing", listOf("betking"), listOf("com.betking.android")),
         Brand("1xBet", listOf("1xbet", "xbet"), listOf("org.xbet.client1")),
         Brand("NairaBet", listOf("nairabet"), listOf("com.nairabet.android")),
         Brand("Betway", listOf("betway"), listOf("com.betway.nigeria")),
-        Brand("Football.com", listOf("footballcom")),
+        Brand("Football.com", listOf("footballcom"), listOf("com.football.app.android")),
         Brand("MSport", listOf("msport")),
         Brand("BangBet", listOf("bangbet")),
         Brand("Surebet247", listOf("surebet")),
