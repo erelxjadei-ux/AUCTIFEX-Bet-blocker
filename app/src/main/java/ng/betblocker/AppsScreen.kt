@@ -27,13 +27,13 @@ private const val HOUR_MS = 60L * 60 * 1000
 private const val DAY_MS = 24L * HOUR_MS
 private val Soft = Color(0xFFC9B8E8)
 
-private fun timeLeft(ms: Long): String {
+internal fun timeLeft(ms: Long): String {
     val days = ms / DAY_MS
     val hours = (ms % DAY_MS) / HOUR_MS
     return if (days > 0) "${days}d ${hours}h left" else "${maxOf(1L, hours)}h left"
 }
 
-private fun fmt(ms: Long): String {
+internal fun fmt(ms: Long): String {
     val totalMin = maxOf(1L, ms / 60000)
     val h = totalMin / 60
     val m = totalMin % 60
@@ -80,11 +80,13 @@ private fun BrandLogo(name: String, iconPkg: String?) {
 private fun LockDialog(
     brand: Brand,
     extending: Boolean,
+    otherLabel: String,
     onDismiss: () -> Unit,
-    onConfirm: (Long) -> Unit
+    onConfirm: (Long, Boolean) -> Unit
 ) {
     var days by remember { mutableStateOf("30") }
     var hours by remember { mutableStateOf("0") }
+    var both by remember { mutableStateOf(false) }
     val d = days.toLongOrNull() ?: 0L
     val h = hours.toLongOrNull() ?: 0L
     val totalMs = d * DAY_MS + h * HOUR_MS
@@ -128,6 +130,12 @@ private fun LockDialog(
                         }
                     }
                 }
+                if (!extending) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = both, onCheckedChange = { both = it })
+                        Text(otherLabel)
+                    }
+                }
                 if (!ok) {
                     Text(
                         if (extending) "Add at least 1 hour." else "The minimum is 30 days.",
@@ -137,7 +145,7 @@ private fun LockDialog(
             }
         },
         confirmButton = {
-            TextButton(enabled = ok, onClick = { onConfirm(totalMs) }) {
+            TextButton(enabled = ok, onClick = { onConfirm(totalMs, both) }) {
                 Text(if (extending) "Extend" else "Lock")
             }
         },
@@ -147,7 +155,7 @@ private fun LockDialog(
 
 @Composable
 private fun ExitDialog(
-    brandName: String,
+    name: String,
     onDismiss: () -> Unit,
     onSubmit: (String) -> Unit
 ) {
@@ -157,7 +165,7 @@ private fun ExitDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Emergency exit: $brandName") },
+        title = { Text("Emergency exit: $name") },
         text = {
             Column {
                 Text(
@@ -187,15 +195,15 @@ private fun ExitDialog(
 }
 
 @Composable
-private fun ExitSection(brand: Brand, tick: Int, onChanged: () -> Unit) {
+private fun ExitSection(id: String, tick: Int, onChanged: () -> Unit) {
     val context = LocalContext.current
     var showDialog by remember { mutableStateOf(false) }
-    val state = remember(tick) { LockStore.exitState(context, brand.name) }
-    val cooldown = remember(tick) { LockStore.cooldownRemainingMs(context, brand.name) }
-    val toApproval = remember(tick) { LockStore.approvalRemainingMs(context, brand.name) }
-    val toRelease = remember(tick) { LockStore.releaseRemainingMs(context, brand.name) }
-    val reason = remember(tick) { LockStore.exitReason(context, brand.name) }
-    val lockedDays = remember(tick) { LockStore.lockedForMs(context, brand.name) / DAY_MS }
+    val state = remember(tick, id) { LockStore.exitState(context, id) }
+    val cooldown = remember(tick, id) { LockStore.cooldownRemainingMs(context, id) }
+    val toApproval = remember(tick, id) { LockStore.approvalRemainingMs(context, id) }
+    val toRelease = remember(tick, id) { LockStore.releaseRemainingMs(context, id) }
+    val reason = remember(tick, id) { LockStore.exitReason(context, id) }
+    val lockedDays = remember(tick, id) { LockStore.lockedForMs(context, id) / DAY_MS }
 
     Column {
         when (state) {
@@ -233,7 +241,7 @@ private fun ExitSection(brand: Brand, tick: Int, onChanged: () -> Unit) {
                 )
                 Spacer(Modifier.height(4.dp))
                 OutlinedButton(onClick = {
-                    LockStore.cancelExit(context, brand.name)
+                    LockStore.cancelExit(context, id)
                     onChanged()
                 }) { Text("Cancel request") }
             }
@@ -242,10 +250,10 @@ private fun ExitSection(brand: Brand, tick: Int, onChanged: () -> Unit) {
 
     if (showDialog) {
         ExitDialog(
-            brandName = brand.name,
+            name = LockStore.display(id),
             onDismiss = { showDialog = false },
             onSubmit = { text ->
-                LockStore.requestExit(context, brand.name, text)
+                LockStore.requestExit(context, id, text)
                 showDialog = false
                 onChanged()
             }
@@ -254,12 +262,14 @@ private fun ExitSection(brand: Brand, tick: Int, onChanged: () -> Unit) {
 }
 
 @Composable
-fun AppsScreen(padding: PaddingValues) {
+private fun BrandsScreen(padding: PaddingValues, siteMode: Boolean) {
     val context = LocalContext.current
     val pm = context.packageManager
     var tick by remember { mutableStateOf(0) }
     var dialogBrand by remember { mutableStateOf<Brand?>(null) }
     var scan by remember { mutableStateOf<Map<String, List<String>>?>(null) }
+
+    fun idOf(b: Brand): String = if (siteMode) LockStore.siteId(b.name) else b.name
 
     // Refresh the countdowns every 30 seconds.
     LaunchedEffect(Unit) {
@@ -297,15 +307,21 @@ fun AppsScreen(padding: PaddingValues) {
     ) {
         item {
             Text(
-                "Lock a brand's apps. A lock can be extended, never shortened.",
+                if (siteMode) "Lock a brand's websites. A lock can be extended, never shortened."
+                else "Lock a brand's apps. A lock can be extended, never shortened.",
                 color = Soft,
                 style = MaterialTheme.typography.bodyMedium
             )
         }
-        item { AccessibilityCard() }
-        item { AdminCard() }
+        if (siteMode) {
+            item { SiteFilterCard() }
+        } else {
+            item { AccessibilityCard() }
+            item { AdminCard() }
+        }
         items(brands, key = { it.name }) { brand ->
-            val remaining = remember(tick, brand.name) { LockStore.remainingMs(context, brand.name) }
+            val id = idOf(brand)
+            val remaining = remember(tick, brand.name) { LockStore.remainingMs(context, id) }
             val found = result?.get(brand.name).orEmpty()
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -348,7 +364,11 @@ fun AppsScreen(padding: PaddingValues) {
                     }
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        when {
+                        if (siteMode) {
+                            if (brand.domains.isEmpty()) "No websites in the list yet"
+                            else "Blocks: " + brand.domains.take(2).joinToString(", ") +
+                                (if (brand.domains.size > 2) " +${brand.domains.size - 2} more" else "")
+                        } else when {
                             result == null -> "Scanning this phone..."
                             found.isNotEmpty() -> "Installed: " + found.take(2).joinToString(", ")
                             else -> "Not found on this phone"
@@ -358,7 +378,7 @@ fun AppsScreen(padding: PaddingValues) {
                     )
                     if (remaining > 0) {
                         Spacer(Modifier.height(8.dp))
-                        ExitSection(brand, tick) { tick++ }
+                        ExitSection(id, tick) { tick++ }
                     }
                 }
             }
@@ -366,15 +386,32 @@ fun AppsScreen(padding: PaddingValues) {
     }
 
     dialogBrand?.let { brand ->
+        val id = idOf(brand)
         LockDialog(
             brand = brand,
-            extending = LockStore.isLocked(context, brand.name),
+            extending = LockStore.isLocked(context, id),
+            otherLabel = if (siteMode) "Also lock this brand's apps"
+            else "Also lock this brand's websites",
             onDismiss = { dialogBrand = null },
-            onConfirm = { ms ->
-                LockStore.lockForMs(context, brand.name, ms)
+            onConfirm = { ms, both ->
+                LockStore.lockForMs(context, id, ms)
+                if (both) {
+                    val other = if (siteMode) brand.name else LockStore.siteId(brand.name)
+                    LockStore.lockForMs(context, other, ms)
+                }
                 tick++
                 dialogBrand = null
             }
         )
     }
+}
+
+@Composable
+fun AppsScreen(padding: PaddingValues) {
+    BrandsScreen(padding, false)
+}
+
+@Composable
+fun SitesScreen(padding: PaddingValues) {
+    BrandsScreen(padding, true)
 }

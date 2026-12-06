@@ -17,15 +17,74 @@ import java.util.Locale
 @Composable
 fun ProgressScreen(padding: PaddingValues) {
     val context = LocalContext.current
-    val history = remember { LockStore.history(context) }
-    val format = remember { SimpleDateFormat("d MMM yyyy, HH:mm", Locale.getDefault()) }
     val soft = Color(0xFFC9B8E8)
+    val history = remember { LockStore.history(context) }
+    val days = remember {
+        (LockStore.allIds().maxOfOrNull { LockStore.lockedForMs(context, it) } ?: 0L) /
+            LockStore.DAY
+    }
+    val activeCount = remember {
+        LockStore.allIds().count { LockStore.isLocked(context, it) }
+    }
+    val dateFormat = remember { SimpleDateFormat("d MMM yyyy, HH:mm", Locale.getDefault()) }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(padding),
         contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        item {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                )
+            ) {
+                Column(Modifier.padding(16.dp)) {
+                    Text(
+                        "$days",
+                        style = MaterialTheme.typography.displaySmall,
+                        color = MaterialTheme.colorScheme.secondary
+                    )
+                    Text(
+                        "days protected (your longest current lock)",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Color.White
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        "$activeCount active locks",
+                        fontSize = 12.sp,
+                        color = soft
+                    )
+                }
+            }
+        }
+        item {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                )
+            ) {
+                Column(Modifier.padding(16.dp)) {
+                    Text(
+                        "Milestones",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    listOf(7, 30, 60, 90).forEach { m ->
+                        val reached = days >= m
+                        Text(
+                            (if (reached) "Reached: " else "Next: ") + "$m days",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = if (reached) MaterialTheme.colorScheme.primary else soft
+                        )
+                    }
+                }
+            }
+        }
         item {
             Text(
                 "Your emergency exit requests are saved here, privately on this phone.",
@@ -50,10 +109,18 @@ fun ProgressScreen(padding: PaddingValues) {
                 )
             ) {
                 Column(Modifier.padding(14.dp)) {
-                    Text(h.second, style = MaterialTheme.typography.titleMedium, color = Color.White)
-                    Text(format.format(Date(h.first)), fontSize = 12.sp, color = soft)
+                    Text(
+                        LockStore.display(h.second),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = Color.White
+                    )
+                    Text(dateFormat.format(Date(h.first)), fontSize = 12.sp, color = soft)
                     Spacer(Modifier.height(6.dp))
-                    Text(h.third, style = MaterialTheme.typography.bodyMedium, color = Color.White)
+                    Text(
+                        h.third,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Color.White
+                    )
                 }
             }
         }

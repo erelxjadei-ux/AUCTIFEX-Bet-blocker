@@ -24,9 +24,9 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import kotlinx.coroutines.delay
 
 private val NeonBlue = Color(0xFF00B7FF)
 private val NeonPink = Color(0xFFFF2BD6)
@@ -98,6 +98,14 @@ private fun AuctifexApp() {
             ) != PackageManager.PERMISSION_GRANTED
         ) {
             notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
+    // Keeps the website filter running while any website is locked.
+    LaunchedEffect(Unit) {
+        while (true) {
+            SiteFilterService.ensureRunning(context)
+            delay(5000)
         }
     }
 
@@ -178,65 +186,34 @@ private fun AuctifexApp() {
                 }
             }
         ) { padding ->
-            if (page == null && tab == Tab.Apps) {
-                AppsScreen(padding)
-            } else if (page == "Progress") {
-                ProgressScreen(padding)
-            } else if (page == "Debug") {
-                DebugScreen(padding)
-            } else if (page == "Settings") {
-                SettingsPage(padding, useDeviceFont) { on ->
-                    useDeviceFont = on
-                    prefs.edit().putBoolean("device_font", on).apply()
+            val p = page
+            if (p == null) {
+                when (tab) {
+                    Tab.Home -> HomeScreen(padding)
+                    Tab.BlockedSites -> SitesScreen(padding)
+                    Tab.Apps -> AppsScreen(padding)
                 }
             } else {
-                Box(
-                    Modifier.fillMaxSize().padding(padding),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = page ?: tab.label,
-                        color = NeonPink,
-                        style = MaterialTheme.typography.headlineMedium
-                    )
+                when (p) {
+                    "Progress" -> ProgressScreen(padding)
+                    "Duration" -> DurationScreen(padding)
+                    "Debug" -> DebugScreen(padding)
+                    "Settings" -> SettingsScreen(padding, useDeviceFont) { on ->
+                        useDeviceFont = on
+                        prefs.edit().putBoolean("device_font", on).apply()
+                    }
+                    else -> Box(
+                        Modifier.fillMaxSize().padding(padding),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = p,
+                            color = NeonPink,
+                            style = MaterialTheme.typography.headlineMedium
+                        )
+                    }
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun SettingsPage(
-    padding: PaddingValues,
-    useDeviceFont: Boolean,
-    onChange: (Boolean) -> Unit
-) {
-    Column(Modifier.fillMaxSize().padding(padding).padding(20.dp)) {
-        Row(
-            Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(
-                    "Use my device font",
-                    color = Color.White,
-                    style = MaterialTheme.typography.titleMedium
-                )
-                Text(
-                    "Off keeps the AUCTIFEX style fonts",
-                    color = SoftText,
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            }
-            Switch(
-                checked = useDeviceFont,
-                onCheckedChange = onChange,
-                colors = SwitchDefaults.colors(
-                    checkedThumbColor = NeonPink,
-                    checkedTrackColor = NeonPink.copy(alpha = 0.4f)
-                )
-            )
         }
     }
 }

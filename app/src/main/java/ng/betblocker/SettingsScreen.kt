@@ -1,0 +1,134 @@
+package ng.betblocker
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.core.app.NotificationManagerCompat
+import kotlinx.coroutines.delay
+
+@Composable
+fun SettingsScreen(
+    padding: PaddingValues,
+    useDeviceFont: Boolean,
+    onFontChange: (Boolean) -> Unit
+) {
+    val context = LocalContext.current
+    val soft = Color(0xFFC9B8E8)
+    var tick by remember { mutableStateOf(0) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(2000)
+            tick++
+        }
+    }
+    val notifOn = remember(tick) {
+        NotificationManagerCompat.from(context).areNotificationsEnabled()
+    }
+    val blockingOn = remember(tick) { isBlockerOn(context) }
+    val adminOn = remember(tick) { AdminHelper.isActive(context) }
+    val filterOn = remember(tick) { SiteFilterService.isRunning }
+    val version = remember {
+        try {
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: ""
+        } catch (e: Exception) {
+            ""
+        }
+    }
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().padding(padding),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        item {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                )
+            ) {
+                Row(
+                    Modifier.fillMaxWidth().padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            "Use my device font",
+                            color = Color.White,
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                        Text(
+                            "Off keeps the AUCTIFEX style fonts",
+                            color = soft,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                    Switch(
+                        checked = useDeviceFont,
+                        onCheckedChange = onFontChange,
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = MaterialTheme.colorScheme.secondary,
+                            checkedTrackColor =
+                            MaterialTheme.colorScheme.secondary.copy(alpha = 0.4f)
+                        )
+                    )
+                }
+            }
+        }
+        item {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                )
+            ) {
+                Column(Modifier.padding(16.dp)) {
+                    Text(
+                        "Status",
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    StatusRow("Notifications", notifOn)
+                    StatusRow("Blocking apps", blockingOn)
+                    StatusRow("Uninstall protection", adminOn)
+                    StatusRow("Website filter", filterOn)
+                }
+            }
+        }
+        item {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                )
+            ) {
+                Column(Modifier.padding(16.dp)) {
+                    Text(
+                        "About",
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        "Version $version",
+                        color = Color.White,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        "No account and no tracking. Your locks, reasons and settings stay on this phone. The website filter passes ordinary name lookups on to Google DNS (8.8.8.8), as your phone normally does.",
+                        color = soft,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+            }
+        }
+    }
+}

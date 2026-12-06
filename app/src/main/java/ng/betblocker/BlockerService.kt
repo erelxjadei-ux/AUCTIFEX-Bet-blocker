@@ -23,17 +23,15 @@ class BlockerService : AccessibilityService() {
         }
 
     private fun isSystemScreen(pkg: String): Boolean =
-        pkg.contains("settings") ||
-            pkg.contains("permissioncontroller")
+        pkg.contains("settings") || pkg.contains("permissioncontroller")
 
-    private fun mentionsUs(node: AccessibilityNodeInfo?, depth: Int): Boolean {
-        if (node == null || depth > 30) return false
-        val text = "${node.text ?: ""} ${node.contentDescription ?: ""}"
-        if (text.contains("auctifex", ignoreCase = true)) return true
+    private fun collectText(node: AccessibilityNodeInfo?, sb: StringBuilder, depth: Int) {
+        if (node == null || depth > 30) return
+        node.text?.let { sb.append(it).append(' ') }
+        node.contentDescription?.let { sb.append(it).append(' ') }
         for (i in 0 until node.childCount) {
-            if (mentionsUs(node.getChild(i), depth + 1)) return true
+            collectText(node.getChild(i), sb, depth + 1)
         }
-        return false
     }
 
     // While a lock is active, settings screens that show this app are closed.
@@ -42,7 +40,12 @@ class BlockerService : AccessibilityService() {
         val root = rootInActiveWindow ?: return
         val pkg = root.packageName?.toString()?.lowercase() ?: return
         if (!isSystemScreen(pkg)) return
-        if (!mentionsUs(root, 0)) return
+        val sb = StringBuilder()
+        collectText(root, sb, 0)
+        val text = sb.toString().lowercase()
+        if (!text.contains("auctifex")) return
+        // Lets you open VPN settings while the website filter is off.
+        if (text.contains("vpn") && !SiteFilterService.isRunning) return
         val now = System.currentTimeMillis()
         if (now - lastGuardAt < 1500) return
         lastGuardAt = now

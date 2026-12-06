@@ -11,11 +11,21 @@ object LockStore {
     const val EXIT_FINAL = HOUR
     const val COOLDOWN = 24L * HOUR
     const val MIN_REASON = 20
+    private const val SITE_PREFIX = "site:"
 
     private fun prefs(c: Context) =
         c.getSharedPreferences("locks", Context.MODE_PRIVATE)
 
     private fun now(c: Context): Long = TrustedClock.now(c)
+
+    fun siteId(brand: String): String = SITE_PREFIX + brand
+
+    fun allIds(): List<String> =
+        Blocklist.brands.flatMap { listOf(it.name, siteId(it.name)) }
+
+    fun display(id: String): String =
+        if (id.startsWith(SITE_PREFIX)) id.removePrefix(SITE_PREFIX) + " (websites)"
+        else "$id (apps)"
 
     private fun clearExit(c: Context, brand: String) {
         prefs(c).edit()
@@ -51,6 +61,23 @@ object LockStore {
     fun isLocked(c: Context, brand: String): Boolean =
         remainingMs(c, brand) > 0
 
+    fun anyLocked(c: Context): Boolean {
+        val t = now(c)
+        val p = prefs(c)
+        return allIds().any { id ->
+            if (p.getLong("exit_start_$id", 0L) != 0L) settle(c, id)
+            p.getLong("app_$id", 0L) > t
+        }
+    }
+
+    fun anySiteLocked(c: Context): Boolean =
+        Blocklist.brands.any { isLocked(c, siteId(it.name)) }
+
+    fun lockedSiteDomains(c: Context): List<String> =
+        Blocklist.brands
+            .filter { isLocked(c, siteId(it.name)) }
+            .flatMap { it.domains }
+
     fun lockedForMs(c: Context, brand: String): Long {
         val s = prefs(c).getLong("start_$brand", 0L)
         return if (s == 0L) 0L else maxOf(0L, now(c) - s)
@@ -58,14 +85,6 @@ object LockStore {
 
     // Starts from now, or adds on top of an existing lock. Never shortens.
     // Adding time also cancels any waiting exit request.
-    fun anyLocked(c: Context): Boolean {
-        val t = now(c)
-        return Blocklist.brands.any { b ->
-            if (prefs(c).getLong("exit_start_${b.name}", 0L) != 0L) settle(c, b.name)
-            prefs(c).getLong("app_${b.name}", 0L) > t
-        }
-    }
-    
     fun lockForMs(c: Context, brand: String, ms: Long) {
         if (ms <= 0) return
         val t = now(c)
@@ -109,6 +128,7 @@ object LockStore {
         if (cooldownRemainingMs(c, brand) > 0) return false
 
         val t = now(c)
+        val name = display(brand)
         prefs(c).edit()
             .putLong("exit_start_$brand", t)
             .putString("exit_reason_$brand", r)
@@ -117,11 +137,11 @@ object LockStore {
         ExitNotifier.schedule(
             c, brand, "approved", t + EXIT_WAIT,
             "Exit request approved",
-            "$brand: the lock lifts in 1 hour. You can still cancel."
+            "$name: the lock lifts in 1 hour. You can still cancel."
         )
         ExitNotifier.schedule(
             c, brand, "released", t + EXIT_WAIT + EXIT_FINAL,
-            "$brand is unlocked",
+            "$name is unlocked",
             "Your lock has lifted."
         )
         return true
