@@ -303,6 +303,7 @@ fun AppsScreen(padding: PaddingValues) {
             )
         }
         item { AccessibilityCard() }
+        item { AdminCard() }
         items(brands) { brand ->
             val remaining = remember(tick) { LockStore.remainingMs(context, brand.name) }
             val found = result?.get(brand.name).orEmpty()

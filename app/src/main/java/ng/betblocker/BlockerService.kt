@@ -5,9 +5,13 @@ import android.content.Intent
 import android.os.Handler
 import android.os.Looper
 import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.Toast
 
 class BlockerService : AccessibilityService() {
     private var lastBlockAt = 0L
+    private var lastGuardAt = 0L
+    private val handler = Handler(Looper.getMainLooper())
 
     private fun labelOf(pkg: String): String =
         try {
@@ -18,6 +22,39 @@ class BlockerService : AccessibilityService() {
             ""
         }
 
+    private fun isSystemScreen(pkg: String): Boolean =
+        pkg.contains("settings") ||
+            pkg.contains("packageinstaller") ||
+            pkg.contains("permissioncontroller")
+
+    private fun mentionsUs(node: AccessibilityNodeInfo?, depth: Int): Boolean {
+        if (node == null || depth > 30) return false
+        val text = "${node.text ?: ""} ${node.contentDescription ?: ""}"
+        if (text.contains("auctifex", ignoreCase = true)) return true
+        for (i in 0 until node.childCount) {
+            if (mentionsUs(node.getChild(i), depth + 1)) return true
+        }
+        return false
+    }
+
+    // While a lock is active, settings screens that show this app are closed.
+    private fun guardCheck() {
+        if (!LockStore.anyLocked(this)) return
+        val root = rootInActiveWindow ?: return
+        val pkg = root.packageName?.toString()?.lowercase() ?: return
+        if (!isSystemScreen(pkg)) return
+        if (!mentionsUs(root, 0)) return
+        val now = System.currentTimeMillis()
+        if (now - lastGuardAt < 1500) return
+        lastGuardAt = now
+        performGlobalAction(GLOBAL_ACTION_HOME)
+        Toast.makeText(
+            this,
+            "AUCTIFEX Bet Blocker is protecting your locks",
+            Toast.LENGTH_LONG
+        ).show()
+    }
+
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event == null) return
         if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
@@ -26,9 +63,16 @@ class BlockerService : AccessibilityService() {
 
         val label = labelOf(pkg)
         DebugLog.record(this, pkg, label)
+        AdminHelper.releaseIfIdle(this)
+
+        if (isSystemScreen(pkg)) {
+            listOf(300L, 800L, 1600L).forEach { delay ->
+                handler.postDelayed({ guardCheck() }, delay)
+            }
+        }
 
         val brand = Blocklist.brands.firstOrNull { b ->
-            LockStore.isLocked(this, b.name) && b.matches(pkg, label)
+            b.matches(pkg, label) && LockStore.isLocked(this, b.name)
         }?.name ?: return
 
         val now = System.currentTimeMillis()
@@ -36,7 +80,7 @@ class BlockerService : AccessibilityService() {
         lastBlockAt = now
 
         performGlobalAction(GLOBAL_ACTION_HOME)
-        Handler(Looper.getMainLooper()).postDelayed({
+        handler.postDelayed({
             val intent = Intent(this, LockedActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
                 .putExtra("brand", brand)

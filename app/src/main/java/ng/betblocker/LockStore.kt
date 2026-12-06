@@ -58,6 +58,14 @@ object LockStore {
 
     // Starts from now, or adds on top of an existing lock. Never shortens.
     // Adding time also cancels any waiting exit request.
+    fun anyLocked(c: Context): Boolean {
+        val t = now(c)
+        return Blocklist.brands.any { b ->
+            if (prefs(c).getLong("exit_start_${b.name}", 0L) != 0L) settle(c, b.name)
+            prefs(c).getLong("app_${b.name}", 0L) > t
+        }
+    }
+    
     fun lockForMs(c: Context, brand: String, ms: Long) {
         if (ms <= 0) return
         val t = now(c)
