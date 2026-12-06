@@ -144,13 +144,16 @@ fun AppsScreen(padding: PaddingValues) {
 
     val installed = remember(tick) {
         try {
-            pm.getInstalledApplications(0).map { it.packageName }
+            pm.getInstalledApplications(0)
+                .map { it.packageName to it.loadLabel(pm).toString() }
         } catch (e: Exception) {
-            emptyList<String>()
+            emptyList<Pair<String, String>>()
         }
     }
     val brands = remember(installed) {
-        Blocklist.brands.sortedByDescending { b -> installed.any { b.matches(it) } }
+        Blocklist.brands.sortedByDescending { b ->
+            installed.any { b.matches(it.first, it.second) }
+        }
     }
 
     LazyColumn(
@@ -168,7 +171,9 @@ fun AppsScreen(padding: PaddingValues) {
         item { AccessibilityCard() }
         items(brands) { brand ->
             val remaining = remember(tick) { LockStore.remainingMs(context, brand.name) }
-            val found = installed.filter { brand.matches(it) }
+            val found = installed
+                .filter { brand.matches(it.first, it.second) }
+                .map { it.first }
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(

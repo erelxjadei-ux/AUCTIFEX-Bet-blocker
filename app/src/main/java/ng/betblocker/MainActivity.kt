@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalTextApi::class)
+@@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalTextApi::class)
 
 package ng.betblocker
 
@@ -74,7 +74,7 @@ private enum class Tab(val label: String, val icon: String) {
     Apps("Apps", "📱")
 }
 
-private val menuItems = listOf("Progress", "Duration", "Help", "Settings")
+private val menuItems = listOf("Progress", "Duration", "Help", "Debug", "Settings")
 
 @Composable
 private fun AuctifexApp() {
@@ -161,6 +161,8 @@ private fun AuctifexApp() {
         ) { padding ->
             if (page == null && tab == Tab.Apps) {
                 AppsScreen(padding)
+            } else if (page == "Debug") {
+                DebugScreen(padding)
             } else if (page == "Settings") {
                 SettingsPage(padding, useDeviceFont) { on ->
                     useDeviceFont = on

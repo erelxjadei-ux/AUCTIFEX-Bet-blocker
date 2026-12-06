@@ -5,10 +5,12 @@ data class Brand(
     val keywords: List<String>,
     val packages: List<String> = emptyList()
 ) {
-    fun matches(pkg: String): Boolean {
+    fun matches(pkg: String, label: String = ""): Boolean {
         val p = pkg.lowercase()
         if (p == "ng.betblocker") return false
-        return packages.any { it.lowercase() == p } || keywords.any { p.contains(it) }
+        val l = label.lowercase().filter { it.isLetterOrDigit() }
+        return packages.any { it.lowercase() == p } ||
+            keywords.any { p.contains(it) || (l.isNotEmpty() && l.contains(it)) }
     }
 }
 
