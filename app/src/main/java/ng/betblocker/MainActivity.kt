@@ -1,4 +1,4 @@
-@@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalTextApi::class)
+@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalTextApi::class)
 
 package ng.betblocker
 
