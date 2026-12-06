@@ -4,6 +4,7 @@ import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.provider.Settings
 
 object AdminHelper {
     private fun component(c: Context) = ComponentName(c, AdminReceiver::class.java)
@@ -21,7 +22,9 @@ object AdminHelper {
                 "This stops AUCTIFEX Bet Blocker from being uninstalled while a lock is active. " +
                     "It lets go by itself when no lock is active."
             )
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+    fun securitySettingsIntent(): Intent =
+        Intent(Settings.ACTION_SECURITY_SETTINGS)
 
     // Gives up admin rights when nothing is locked, so the app can be removed freely.
     fun releaseIfIdle(c: Context) {

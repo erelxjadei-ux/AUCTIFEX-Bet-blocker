@@ -1,5 +1,8 @@
 package ng.betblocker
 
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -14,6 +17,19 @@ fun AdminCard() {
     val context = LocalContext.current
     var active by remember { mutableStateOf(AdminHelper.isActive(context)) }
     var locked by remember { mutableStateOf(LockStore.anyLocked(context)) }
+
+    val launcher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) {
+        active = AdminHelper.isActive(context)
+        if (!active) {
+            Toast.makeText(
+                context,
+                "Not switched on. Use the second button and look for Device admin apps.",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
 
     LaunchedEffect(Unit) {
         while (true) {
@@ -50,11 +66,34 @@ fun AdminCard() {
             if (!active && locked) {
                 Spacer(Modifier.height(8.dp))
                 Button(
-                    onClick = { context.startActivity(AdminHelper.requestIntent(context)) },
+                    onClick = {
+                        try {
+                            launcher.launch(AdminHelper.requestIntent(context))
+                        } catch (e: Exception) {
+                            Toast.makeText(
+                                context,
+                                "Could not open the screen (" + e.javaClass.simpleName + ")",
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
+                    },
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.secondary
                     )
                 ) { Text("Turn on", color = Color.White) }
+                Spacer(Modifier.height(4.dp))
+                OutlinedButton(onClick = {
+                    try {
+                        context.startActivity(AdminHelper.securitySettingsIntent())
+                    } catch (e: Exception) {
+                        Toast.makeText(context, "Open Settings and search for Device admin apps", Toast.LENGTH_LONG).show()
+                    }
+                }) { Text("Open security settings") }
+                Text(
+                    "If Turn on does nothing, tap the second button, open Device admin apps, and switch on AUCTIFEX Bet Blocker.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color(0xFFC9B8E8)
+                )
             }
         }
     }
