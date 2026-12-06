@@ -16,9 +16,9 @@ data class Brand(
 }
 
 object Blocklist {
-    // Package names for SportyBet and Football.com are verified on a real phone.
-    // Everything else, and all website addresses, is an unverified starter list.
-    val brands = listOf(
+    // Built-in list. SportyBet and Football.com package names are verified.
+    // The online list can add to this, but never remove from it.
+    private val bundled = listOf(
         Brand("SportyBet", listOf("sportybet"),
             listOf("com.sportybet.android.gp", "com.sportybet.android"),
             listOf("sportybet.com")),
@@ -66,4 +66,29 @@ object Blocklist {
             domains = listOf("winnersgoldenbet.com")),
         Brand("Betfair", listOf("betfair"), domains = listOf("betfair.com"))
     )
+
+    @Volatile
+    private var merged: List<Brand> = bundled
+
+    val brands: List<Brand>
+        get() = merged
+
+    // Adds the online list on top of the built-in one. Nothing is ever removed.
+    fun setRemote(remote: List<Brand>) {
+        val byName = LinkedHashMap<String, Brand>()
+        bundled.forEach { byName[it.name.lowercase()] = it }
+        for (r in remote) {
+            val key = r.name.lowercase()
+            val old = byName[key]
+            byName[key] =
+                if (old == null) r
+                else Brand(
+                    old.name,
+                    (old.keywords + r.keywords).distinct(),
+                    (old.packages + r.packages).distinct(),
+                    (old.domains + r.domains).distinct()
+                )
+        }
+        merged = byName.values.toList()
+    }
 }

@@ -109,6 +109,14 @@ private fun AuctifexApp() {
         }
     }
 
+   // Checks for blocklist updates every 30 minutes (it only downloads every 6 hours).
+    LaunchedEffect(Unit) {
+        while (true) {
+            RemoteList.refresh(context)
+            delay(30 * 60 * 1000L)
+        }
+    }
+    
     val colors = darkColorScheme(
         primary = NeonBlue,
         secondary = NeonPink,

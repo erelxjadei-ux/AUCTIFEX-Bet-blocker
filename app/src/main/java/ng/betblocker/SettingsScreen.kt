@@ -11,6 +11,67 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+@Composable
+private fun BlocklistCard() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val soft = Color(0xFFC9B8E8)
+    var message by remember { mutableStateOf("") }
+    var tick by remember { mutableStateOf(0) }
+    val version = remember(tick) { RemoteList.version(context) }
+    val count = remember(tick) { Blocklist.brands.size }
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        )
+    ) {
+        Column(Modifier.padding(16.dp)) {
+            Text(
+                "Blocklist",
+                color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.titleMedium
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                if (version > 0) "Online list version $version, $count brands"
+                else "Using the list built into the app, $count brands",
+                color = Color.White,
+                style = MaterialTheme.typography.bodyMedium
+            )
+            Text(
+                "The app checks for new brands and websites every few hours.",
+                color = soft,
+                style = MaterialTheme.typography.bodyMedium
+            )
+            Spacer(Modifier.height(8.dp))
+            OutlinedButton(onClick = {
+                message = "Checking..."
+                scope.launch {
+                    val r = RemoteList.refresh(context, true)
+                    message = when {
+                        r == "updated" -> "Updated."
+                        r == "failed" -> "Could not reach the list. Check your internet."
+                        r == "empty" -> "The online list is empty."
+                        r.startsWith("http") -> "The online list was not found. Check that GitHub Pages is switched on."
+                        else -> "Already up to date."
+                    }
+                    tick++
+                }
+            }) { Text("Check for updates") }
+            if (message.isNotEmpty()) {
+                Text(
+                    message,
+                    color = Color.White,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+        }
+    }
+}
 
 @Composable
 fun SettingsScreen(
@@ -82,6 +143,7 @@ fun SettingsScreen(
                 }
             }
         }
+        item { BlocklistCard() }
         item {
             Card(
                 modifier = Modifier.fillMaxWidth(),
