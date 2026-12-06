@@ -159,7 +159,9 @@ private fun AuctifexApp() {
                 }
             }
         ) { padding ->
-            if (page == "Settings") {
+            if (page == null && tab == Tab.Apps) {
+                AppsScreen(padding)
+            } else if (page == "Settings") {
                 SettingsPage(padding, useDeviceFont) { on ->
                     useDeviceFont = on
                     prefs.edit().putBoolean("device_font", on).apply()
