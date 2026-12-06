@@ -11,8 +11,7 @@ class BlockerService : AccessibilityService() {
 
     private fun lockedBrandFor(pkg: String): String? =
         Blocklist.brands.firstOrNull { b ->
-            LockStore.isLocked(this, b.name) &&
-                b.packages.any { it.lowercase() == pkg }
+            LockStore.isLocked(this, b.name) && b.matches(pkg)
         }?.name
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
