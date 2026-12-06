@@ -19,6 +19,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.drawable.toBitmap
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 private const val HOUR_MS = 60L * 60 * 1000
 private const val DAY_MS = 24L * HOUR_MS
@@ -141,19 +143,27 @@ fun AppsScreen(padding: PaddingValues) {
     val pm = context.packageManager
     var tick by remember { mutableStateOf(0) }
     var dialogBrand by remember { mutableStateOf<Brand?>(null) }
+    var scan by remember { mutableStateOf<Map<String, List<String>>?>(null) }
 
-    val installed = remember(tick) {
-        try {
-            pm.getInstalledApplications(0)
-                .map { it.packageName to it.loadLabel(pm).toString() }
-        } catch (e: Exception) {
-            emptyList<Pair<String, String>>()
+    // Scan installed apps in the background so the screen never freezes.
+    LaunchedEffect(Unit) {
+        scan = withContext(Dispatchers.Default) {
+            val apps = try {
+                pm.getInstalledApplications(0)
+                    .map { it.packageName to it.loadLabel(pm).toString() }
+            } catch (e: Exception) {
+                emptyList()
+            }
+            Blocklist.brands.associate { b ->
+                b.name to apps.filter { b.matches(it.first, it.second) }.map { it.first }
+            }
         }
     }
-    val brands = remember(installed) {
-        Blocklist.brands.sortedByDescending { b ->
-            installed.any { b.matches(it.first, it.second) }
-        }
+
+    val result = scan
+    val brands = remember(result) {
+        if (result == null) Blocklist.brands
+        else Blocklist.brands.sortedByDescending { result[it.name].orEmpty().isNotEmpty() }
     }
 
     LazyColumn(
@@ -171,9 +181,7 @@ fun AppsScreen(padding: PaddingValues) {
         item { AccessibilityCard() }
         items(brands) { brand ->
             val remaining = remember(tick) { LockStore.remainingMs(context, brand.name) }
-            val found = installed
-                .filter { brand.matches(it.first, it.second) }
-                .map { it.first }
+            val found = result?.get(brand.name).orEmpty()
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(
@@ -215,8 +223,11 @@ fun AppsScreen(padding: PaddingValues) {
                     }
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        if (found.isNotEmpty()) "Installed: " + found.take(2).joinToString(", ")
-                        else "Not found on this phone",
+                        when {
+                            result == null -> "Scanning this phone..."
+                            found.isNotEmpty() -> "Installed: " + found.take(2).joinToString(", ")
+                            else -> "Not found on this phone"
+                        },
                         fontSize = 12.sp,
                         color = Soft
                     )
