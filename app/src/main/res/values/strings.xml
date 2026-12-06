@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accessibility_description">AUCTIFEX Bet Blocker uses this to notice when a locked betting app opens, so it can send you back to the home screen. It does not read or store anything on your screen.</string>
+</resources>

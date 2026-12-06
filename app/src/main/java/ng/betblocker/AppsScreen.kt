@@ -43,6 +43,7 @@ fun AppsScreen(padding: PaddingValues) {
                 style = MaterialTheme.typography.bodyMedium
             )
         }
+        item { AccessibilityCard() }
         items(Blocklist.brands) { brand ->
             val remaining = remember(tick) { LockStore.remainingMs(context, brand.name) }
             val days = (remaining + DAY_MS - 1) / DAY_MS
