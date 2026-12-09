@@ -115,4 +115,4 @@ object Cloud {
             .toString()
         return call("POST", "/rest/v1/reports", body) != null
     }
-}
+} 
