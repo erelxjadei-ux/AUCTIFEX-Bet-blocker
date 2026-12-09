@@ -43,6 +43,9 @@
 <script>
 const SUPABASE_URL = "https://wjgwnwzejdxcrednoeva.supabase.co";
 const ANON_KEY = "sb_publishable_c8_FFrcbCAdVeAz-eDbkgg_q5stCm6-";
+const db = supabase.createClient(SUPABASE_URL, ANON_KEY, {
+  auth: { lock: async (name, acquireTimeout, fn) => await fn() }
+});
 
 const $ = (id) => document.getElementById(id);
 function el(tag, props, ...kids) {
@@ -57,8 +60,16 @@ const TABS = ["Dashboard", "Reports", "Brands", "Announcements"];
 
 $("go").onclick = async () => {
   $("loginmsg").textContent = "Logging in...";
-  const { error } = await db.auth.signInWithPassword({ email: $("email").value.trim(), password: $("pass").value });
-  if (error) $("loginmsg").textContent = error.message; else boot();
+  try {
+    const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error("Timed out after 15 seconds: cannot reach Supabase")), 15000));
+    const { error } = await Promise.race([
+      db.auth.signInWithPassword({ email: $("email").value.trim(), password: $("pass").value }),
+      timeout
+    ]);
+    if (error) $("loginmsg").textContent = error.message; else boot();
+  } catch (e) {
+    $("loginmsg").textContent = "Error: " + (e.message || e);
+  }
 };
 $("out").onclick = async () => { await db.auth.signOut(); location.reload(); };
 
