@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>AUCTIFEX Admin</title>
+<style>
+  :root { --bg:#1a0b2e; --card:#2a1546; --blue:#33d6ff; --pink:#ff3ea5; --text:#f2eaff; --mute:#a99bc4; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px system-ui, sans-serif; padding:16px; max-width:900px; margin-inline:auto; }
+  h1,h2 { color:var(--blue); margin:.2em 0 .6em; }
+  nav { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0; }
+  button { background:var(--card); color:var(--text); border:1px solid var(--blue); border-radius:8px; padding:8px 12px; font:inherit; }
+  button.on { background:var(--blue); color:#10061c; }
+  button.danger { border-color:var(--pink); color:var(--pink); }
+  input, textarea { width:100%; background:#10061c; color:var(--text); border:1px solid #4b3470; border-radius:8px; padding:8px; font:inherit; margin:4px 0 10px; }
+  .card { background:var(--card); border-radius:12px; padding:12px; margin:10px 0; }
+  .mute { color:var(--mute); font-size:13px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  .num { font-size:32px; color:var(--pink); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<h1>AUCTIFEX Admin</h1>
+
+<div id="login" class="card">
+  <input id="email" type="email" placeholder="Admin email" autocomplete="username">
+  <input id="pass" type="password" placeholder="Password" autocomplete="current-password">
+  <button id="go">Log in</button>
+  <div id="loginmsg" class="mute"></div>
+</div>
+
+<div id="app" class="hidden">
+  <div class="row"><span class="mute" id="who"></span><button id="out">Log out</button></div>
+  <nav id="tabs"></nav>
+  <div id="view"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const SUPABASE_URL = "PASTE_PROJECT_URL_HERE";
+const ANON_KEY = "PASTE_ANON_KEY_HERE";
+const db = supabase.createClient(SUPABASE_URL, ANON_KEY);
+
+const $ = (id) => document.getElementById(id);
+function el(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  Object.assign(e, props || {});
+  for (const k of kids) e.append(k);
+  return e;
+}
+const list = (s) => s.split(",").map(x => x.trim()).filter(Boolean);
+let tab = "Dashboard";
+const TABS = ["Dashboard", "Reports", "Brands", "Announcements"];
+
+$("go").onclick = async () => {
+  $("loginmsg").textContent = "Logging in...";
+  const { error } = await db.auth.signInWithPassword({ email: $("email").value.trim(), password: $("pass").value });
+  if (error) $("loginmsg").textContent = error.message; else boot();
+};
+$("out").onclick = async () => { await db.auth.signOut(); location.reload(); };
+
+async function boot() {
+  const { data } = await db.auth.getSession();
+  if (!data.session) return;
+  $("login").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  $("who").textContent = data.session.user.email;
+  render();
+}
+
+function render() {
+  const nav = $("tabs"); nav.replaceChildren();
+  for (const t of TABS) {
+    const b = el("button", { textContent: t, className: t === tab ? "on" : "" });
+    b.onclick = () => { tab = t; render(); };
+    nav.append(b);
+  }
+  const v = $("view"); v.replaceChildren(el("div", { className: "mute", textContent: "Loading..." }));
+  ({ Dashboard: dashboard, Reports: reports, Brands: brands, Announcements: news })[tab](v);
+}
+
+async function count(q) { const r = await q; return r.count ?? 0; }
+
+async function dashboard(v) {
+  const week = new Date(Date.now() - 7 * 864e5).toISOString();
+  const day = new Date(Date.now() - 864e5).toISOString();
+  const [total, w, d, newReports, nb] = await Promise.all([
+    count(db.from("installs").select("*", { count: "exact", head: true })),
+    count(db.from("installs").select("*", { count: "exact", head: true }).gte("last_seen", week)),
+    count(db.from("installs").select("*", { count: "exact", head: true }).gte("last_seen", day)),
+    count(db.from("reports").select("*", { count: "exact", head: true }).eq("status", "new")),
+    count(db.from("brands").select("*", { count: "exact", head: true })),
+  ]);
+  const { data: vers } = await db.from("installs").select("app_version");
+  const byV = {};
+  (vers || []).forEach(r => byV[r.app_version || "?"] = (byV[r.app_version || "?"] || 0) + 1);
+  const box = (n, label) => el("div", { className: "card" }, el("div", { className: "num", textContent: n }), el("div", { className: "mute", textContent: label }));
+  v.replaceChildren(
+    el("div", { className: "grid" }, box(total, "Installs (phones that reported)"), box(w, "Active last 7 days"), box(d, "Active last 24 hours"), box(newReports, "New reports"), box(nb, "Brands in database")),
+    el("div", { className: "card" }, el("b", { textContent: "By app version" }),
+      el("div", { className: "mute", textContent: Object.entries(byV).map(([k, n]) => k + ": " + n).join("   ") || "none yet" }))
+  );
+}
+
+async function reports(v) {
+  const { data, error } = await db.from("reports").select("*").order("id", { ascending: false }).limit(200);
+  if (error) return v.replaceChildren(el("div", { textContent: error.message }));
+  v.replaceChildren();
+  if (!data.length) v.append(el("div", { className: "mute", textContent: "No reports yet." }));
+  for (const r of data) {
+    const c = el("div", { className: "card" },
+      el("b", { textContent: (r.kind === "missing" ? "Not blocked: " : "Wrong block: ") + (r.name || r.package_name || r.domain) }),
+      el("div", { className: "mute", textContent: new Date(r.created_at).toLocaleString() + "  [" + r.status + "]" }),
+      el("div", { textContent: "package: " + (r.package_name || "-") + "   site: " + (r.domain || "-") }),
+      el("div", { textContent: r.note || "" }));
+    const row = el("div", { className: "row" });
+    if (r.kind === "missing") {
+      const add = el("button", { textContent: "Add as brand" });
+      add.onclick = () => { tab = "Brands"; window._prefill = r; render(); };
+      row.append(add);
+    }
+    for (const s of ["done", "dismissed", "new"]) {
+      if (s === r.status) continue;
+      const b = el("button", { textContent: "Mark " + s });
+      b.onclick = async () => { await db.from("reports").update({ status: s }).eq("id", r.id); render(); };
+      row.append(b);
+    }
+    const del = el("button", { textContent: "Delete", className: "danger" });
+    del.onclick = async () => { if (confirm("Delete this report?")) { await db.from("reports").delete().eq("id", r.id); render(); } };
+    row.append(del);
+    c.append(row); v.append(c);
+  }
+}
+
+async function brands(v) {
+  const { data, error } = await db.from("brands").select("*").order("name");
+  if (error) return v.replaceChildren(el("div", { textContent: error.message }));
+  const p = window._prefill; window._prefill = null;
+  const f = {
+    name: el("input", { placeholder: "Brand name", value: p ? (p.name || p.domain || p.package_name) : "" }),
+    keywords: el("input", { placeholder: "Keywords, comma separated", value: p && p.name ? p.name.toLowerCase() : "" }),
+    packages: el("input", { placeholder: "Package names, comma separated", value: p ? p.package_name : "" }),
+    domains: el("input", { placeholder: "Domains, comma separated", value: p ? p.domain : "" }),
+  };
+  const ver = el("input", { type: "checkbox", style: "width:auto" });
+  const save = el("button", { textContent: "Save brand", className: "on" });
+  save.onclick = async () => {
+    if (!f.name.value.trim()) return alert("Name needed");
+    const { error } = await db.from("brands").upsert({
+      name: f.name.value.trim(), keywords: list(f.keywords.value),
+      packages: list(f.packages.value), domains: list(f.domains.value), verified: ver.checked });
+    if (error) alert(error.message); else {
+      if (p) await db.from("reports").update({ status: "done" }).eq("id", p.id);
+      render();
+    }
+  };
+  const imp = el("button", { textContent: "Import from live blocklist.json" });
+  imp.onclick = async () => {
+    const r = await fetch("../blocklist.json?x=" + Date.now());
+    const j = await r.json();
+    const rows = (j.brands || []).map(b => ({ name: b.name, keywords: b.keywords || [], packages: b.packages || [], domains: b.domains || [] }));
+    const { error } = await db.from("brands").upsert(rows, { onConflict: "name", ignoreDuplicates: true });
+    alert(error ? error.message : "Imported " + rows.length + " brands (existing ones kept)");
+    render();
+  };
+  const exp = el("button", { textContent: "Export blocklist.json" });
+  exp.onclick = () => {
+    const out = { version: Math.floor(Date.now() / 1000),
+      brands: data.map(b => ({ name: b.name, keywords: b.keywords, packages: b.packages, domains: b.domains })) };
+    const a = el("a", { href: URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: "application/json" })), download: "blocklist.json" });
+    a.click();
+  };
+  v.replaceChildren(
+    el("div", { className: "card" }, el("b", { textContent: p ? "Add reported brand" : "Add or edit brand" }),
+      f.name, f.keywords, f.packages, f.domains,
+      el("label", {}, ver, " Verified on a real phone"), el("div", { className: "row" }, save)),
+    el("div", { className: "row" }, imp, exp),
+    el("div", { className: "mute", textContent: "Export, then replace docs/blocklist.json in GitHub with the downloaded file. Phones pick it up within hours." }));
+  for (const b of data) {
+    const c = el("div", { className: "card" },
+      el("b", { textContent: b.name + (b.verified ? "  ✓" : "") }),
+      el("div", { className: "mute", textContent: "packages: " + (b.packages.join(", ") || "-") }),
+      el("div", { className: "mute", textContent: "domains: " + (b.domains.join(", ") || "-") }));
+    const row = el("div", { className: "row" });
+    const edit = el("button", { textContent: "Edit" });
+    edit.onclick = () => { f.name.value = b.name; f.keywords.value = b.keywords.join(", "); f.packages.value = b.packages.join(", "); f.domains.value = b.domains.join(", "); ver.checked = b.verified; scrollTo(0, 0); };
+    const del = el("button", { textContent: "Delete", className: "danger" });
+    del.onclick = async () => { if (confirm("Delete " + b.name + "?")) { await db.from("brands").delete().eq("name", b.name); render(); } };
+    row.append(edit, del); c.append(row); v.append(c);
+  }
+}
+
+async function news(v) {
+  const { data, error } = await db.from("announcements").select("*").order("id", { ascending: false });
+  if (error) return v.replaceChildren(el("div", { textContent: error.message }));
+  const t = el("input", { placeholder: "Title" });
+  const b = el("textarea", { placeholder: "Message", rows: 3 });
+  const post = el("button", { textContent: "Post announcement", className: "on" });
+  post.onclick = async () => {
+    if (!t.value.trim()) return alert("Title needed");
+    const { error } = await db.from("announcements").insert({ title: t.value.trim(), body: b.value.trim() });
+    if (error) alert(error.message); else render();
+  };
+  v.replaceChildren(el("div", { className: "card" }, el("b", { textContent: "New announcement" }), t, b, post,
+    el("div", { className: "mute", textContent: "Phones show the newest active announcement as a notification once." })));
+  for (const a of data) {
+    const c = el("div", { className: "card" }, el("b", { textContent: a.title + (a.active ? "" : "  (off)") }),
+      el("div", { textContent: a.body }), el("div", { className: "mute", textContent: new Date(a.created_at).toLocaleString() }));
+    const tog = el("button", { textContent: a.active ? "Turn off" : "Turn on" });
+    tog.onclick = async () => { await db.from("announcements").update({ active: !a.active }).eq("id", a.id); render(); };
+    const del = el("button", { textContent: "Delete", className: "danger" });
+    del.onclick = async () => { if (confirm("Delete?")) { await db.from("announcements").delete().eq("id", a.id); render(); } };
+    c.append(el("div", { className: "row" }, tog, del)); v.append(c);
+  }
+}
+
+boot();
+</script>
+</body>
+</html>
