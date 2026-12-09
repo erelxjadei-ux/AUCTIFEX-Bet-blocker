@@ -52,25 +52,34 @@ object Cloud {
     }
 
     /** Called from App.onCreate. Counts the install and shows new announcements, at most every 6 hours. */
-    fun start(c: Context) {
+        fun start(c: Context) {
         if (!configured()) return
         val app = c.applicationContext
         val p = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val now = System.currentTimeMillis()
-        if (now - p.getLong("last_run", 0L) < SIX_HOURS) return
+        val doPing = now - p.getLong("last_run", 0L) >= SIX_HOURS
+        val doNews = now - p.getLong("last_news_check", 0L) >= 30L * 60 * 1000
+        if (!doPing && !doNews) return
         Thread {
-            val body = JSONObject()
-                .put("p_device", deviceId(app))
-                .put("p_version", versionName(app))
-                .toString()
-            val ok = call("POST", "/rest/v1/rpc/ping", body)
-            val news = call(
-                "GET",
-                "/rest/v1/announcements?select=id,title,body&order=id.desc&limit=1",
-                null
-            )
-            if (ok != null) p.edit().putLong("last_run", now).apply()
-            if (news != null) showNews(app, news)
+            if (doPing) {
+                val body = JSONObject()
+                    .put("p_device", deviceId(app))
+                    .put("p_version", versionName(app))
+                    .toString()
+                val ok = call("POST", "/rest/v1/rpc/ping", body)
+                if (ok != null) p.edit().putLong("last_run", now).apply()
+            }
+            if (doNews) {
+                val news = call(
+                    "GET",
+                    "/rest/v1/announcements?select=id,title,body&order=id.desc&limit=1",
+                    null
+                )
+                if (news != null) {
+                    p.edit().putLong("last_news_check", now).apply()
+                    showNews(app, news)
+                }
+            }
         }.start()
     }
 
