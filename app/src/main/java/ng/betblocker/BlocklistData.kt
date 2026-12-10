@@ -64,7 +64,9 @@ object Blocklist {
         Brand("Wazobet", listOf("wazobet"), domains = listOf("wazobet.com")),
         Brand("Winners Golden Bet", listOf("winnersgolden"),
             domains = listOf("winnersgoldenbet.com")),
-        Brand("Betfair", listOf("betfair"), domains = listOf("betfair.com"))
+                Brand("Betfair", listOf("betfair"), domains = listOf("betfair.com")),
+        // Filled from the big public list (see BigList). Has no websites of its own.
+        Brand(BigList.NAME, emptyList())
     )
 
     @Volatile

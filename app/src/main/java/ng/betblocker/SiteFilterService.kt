@@ -55,8 +55,11 @@ class SiteFilterService : VpnService() {
     @Volatile
     private var cached: List<String> = emptyList()
 
-    @Volatile
+        @Volatile
     private var cachedAt = 0L
+
+    @Volatile
+    private var bigLocked = false
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
@@ -135,11 +138,12 @@ class SiteFilterService : VpnService() {
     private fun isBlocked(name: String): Boolean {
         val t = System.currentTimeMillis()
         if (t - cachedAt > 3000) {
-            cached = LockStore.lockedSiteDomains(this)
+                                    cached = LockStore.lockedSiteDomains(this)
+            bigLocked = LockStore.isLocked(this, LockStore.siteId(BigList.NAME))
             cachedAt = t
         }
-        return cached.any { name == it || name.endsWith(".$it") }
-    }
+        if (cached.any { name == it || name.endsWith(".$it") }) return true
+        return bigLocked && BigList.contains(this, name)
 
     private fun handlePacket(p: ByteArray, out: FileOutputStream) {
         try {

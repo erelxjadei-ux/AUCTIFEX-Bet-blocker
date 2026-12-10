@@ -1,5 +1,7 @@
 package ng.betblocker
 
+import android.widget.Toast
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.*
@@ -94,6 +96,8 @@ fun SettingsScreen(
     val blockingOn = remember(tick) { isBlockerOn(context) }
     val adminOn = remember(tick) { AdminHelper.isActive(context) }
     val filterOn = remember(tick) { SiteFilterService.isRunning }
+    val devPrefs = remember { context.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE) }
+    var devTaps by remember { mutableStateOf(0) }
     val version = remember {
         try {
             context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: ""
@@ -144,6 +148,9 @@ fun SettingsScreen(
             }
         }
         item { BlocklistCard() }
+        item { BigListCard() }
+        item { StrictCard() }
+        item { TrustedCard() }
         item {
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -181,11 +188,24 @@ fun SettingsScreen(
                     Text(
                         "Version $version",
                         color = Color.White,
-                        style = MaterialTheme.typography.bodyMedium
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.clickable {
+                            devTaps++
+                            if (devTaps >= 7) {
+                                devTaps = 0
+                                val now = !devPrefs.getBoolean("dev_mode", false)
+                                devPrefs.edit().putBoolean("dev_mode", now).apply()
+                                Toast.makeText(
+                                    context,
+                                    if (now) "Developer tools on" else "Developer tools off",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
+                        }
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        "No account and no tracking. Your locks, reasons and settings stay on this phone. The website filter passes ordinary name lookups on to Google DNS (8.8.8.8), as your phone normally does.",
+                        "No account needed. Your locks, reasons and settings stay on this phone. The app sends only an anonymous install count, announcements it receives, and any report you choose to send. The website filter passes ordinary name lookups on to Google DNS (8.8.8.8), as your phone normally does.",
                         color = soft,
                         style = MaterialTheme.typography.bodyMedium
                     )

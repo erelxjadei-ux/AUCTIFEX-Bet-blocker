@@ -18,7 +18,27 @@ object LockStore {
 
     private fun now(c: Context): Long = TrustedClock.now(c)
 
-    fun siteId(brand: String): String = SITE_PREFIX + brand
+        fun siteId(brand: String): String = SITE_PREFIX + brand
+
+    // Strict mode: while it is on, emergency exits are disabled. It cannot be switched off early.
+    fun strictUntil(c: Context): Long = prefs(c).getLong("strict_until", 0L)
+
+    fun strictActive(c: Context): Boolean = strictUntil(c) > now(c)
+
+    fun strictRemainingMs(c: Context): Long = maxOf(0L, strictUntil(c) - now(c))
+
+    // Turns strict mode on (minimum 30 days) or adds time to it (minimum 1 hour). Never shortens.
+    // Any waiting exit request is cancelled.
+    fun enableStrict(c: Context, ms: Long): Boolean {
+        val min = if (strictActive(c)) HOUR else 30L * DAY
+        if (ms < min) return false
+        val t = now(c)
+        prefs(c).edit().putLong("strict_until", maxOf(t, strictUntil(c)) + ms).apply()
+        allIds().forEach { id ->
+            if (prefs(c).getLong("exit_start_$id", 0L) != 0L) clearExit(c, id)
+        }
+        return true
+    }
 
     fun allIds(): List<String> =
         Blocklist.brands.flatMap { listOf(it.name, siteId(it.name)) }
@@ -125,7 +145,8 @@ object LockStore {
         if (r.length < MIN_REASON) return false
         if (!isLocked(c, brand)) return false
         if (exitState(c, brand) != ExitState.NONE) return false
-        if (cooldownRemainingMs(c, brand) > 0) return false
+                if (cooldownRemainingMs(c, brand) > 0) return false
+        if (strictActive(c)) return false
 
         val t = now(c)
         val name = display(brand)

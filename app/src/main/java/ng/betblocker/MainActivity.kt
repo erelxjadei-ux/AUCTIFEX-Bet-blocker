@@ -4,6 +4,7 @@ package ng.betblocker
 
 import android.Manifest
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -80,7 +81,14 @@ private enum class Tab(val label: String, val icon: String) {
     Apps("Apps", "📱")
 }
 
-private val menuItems = listOf("Progress", "Duration", "Help", "Debug", "Settings")
+private fun menuFor(dev: Boolean): List<String> = buildList {
+    add("Progress")
+    add("Duration")
+    add("Help")
+    add("Report an app")
+    if (dev) add("Debug")
+    add("Settings")
+}
 
 @Composable
 private fun AuctifexApp() {
@@ -109,14 +117,16 @@ private fun AuctifexApp() {
         }
     }
 
-   // Checks for blocklist updates every 30 minutes (it only downloads every 6 hours).
+    // Every 30 minutes: blocklist, big list (daily, Wi-Fi only) and announcements.
     LaunchedEffect(Unit) {
         while (true) {
             RemoteList.refresh(context)
+            BigList.refresh(context)
+            Cloud.start(context)
             delay(30 * 60 * 1000L)
         }
     }
-    
+
     val colors = darkColorScheme(
         primary = NeonBlue,
         secondary = NeonPink,
@@ -163,10 +173,19 @@ private fun AuctifexApp() {
                                 onDismissRequest = { menuOpen = false },
                                 containerColor = PanelPurple
                             ) {
-                                menuItems.forEach { item ->
+                                menuFor(prefs.getBoolean("dev_mode", false)).forEach { item ->
                                     DropdownMenuItem(
                                         text = { Text(item, color = Color.White) },
-                                        onClick = { menuOpen = false; page = item }
+                                        onClick = {
+                                            menuOpen = false
+                                            if (item == "Report an app") {
+                                                context.startActivity(
+                                                    Intent(context, ReportActivity::class.java)
+                                                )
+                                            } else {
+                                                page = item
+                                            }
+                                        }
                                     )
                                 }
                             }
@@ -225,4 +244,3 @@ private fun AuctifexApp() {
         }
     }
 }
-                                    
