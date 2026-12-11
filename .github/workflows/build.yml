@@ -31,18 +31,45 @@ jobs:
           curl -fsSL -o app/src/main/res/font/audiowide.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/audiowide/Audiowide-Regular.ttf"
           curl -fsSL -o app/src/main/res/font/exo2.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/exo2/Exo2%5Bwght%5D.ttf"
 
-      - name: Restore signing key
+      - name: Restore old public key
         run: base64 -d app/debug.keystore.b64 > app/debug.keystore
 
-      - name: Build debug APK
+      - name: Restore private key
+        id: pk
+        env:
+          KS: ${{ secrets.RELEASE_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            echo "have=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "have=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build dev APK (old public key)
         run: gradle assembleDebug --no-daemon
 
-      - name: Rename APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk BetBlockerNG.apk
+      - name: Build private APK
+        if: steps.pk.outputs.have == 'true'
+        env:
+          RELEASE_KEYSTORE: ${{ runner.temp }}/release.keystore
+          RELEASE_PASSWORD: ${{ secrets.RELEASE_PASSWORD }}
+        run: gradle assembleRelease --no-daemon
+
+      - name: Name the APKs
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk BetBlockerNG-dev.apk
+          if [ "${{ steps.pk.outputs.have }}" = "true" ]; then
+            cp app/build/outputs/apk/release/app-release.apk BetBlockerNG.apk
+          else
+            cp app/build/outputs/apk/debug/app-debug.apk BetBlockerNG.apk
+          fi
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
           name: AUCTIFEX Bet Blocker build ${{ github.run_number }}
-          files: BetBlockerNG.apk
+          files: |
+            BetBlockerNG.apk
+            BetBlockerNG-dev.apk

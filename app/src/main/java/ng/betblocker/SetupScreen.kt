@@ -114,6 +114,8 @@ fun SetupScreen(padding: PaddingValues, onDone: () -> Unit) {
             )
             Spacer(Modifier.height(8.dp))
             SiteFilterCard()
+            Spacer(Modifier.height(8.dp))
+            DnsNote()
         }
         item {
             Button(

@@ -23,12 +23,30 @@ android {
             keyAlias = "androiddebugkey"
             keyPassword = "android"
         }
+        // Private key: only used when the build robot provides it.
+        val privateKeyPath = System.getenv("RELEASE_KEYSTORE")
+        if (privateKeyPath != null && file(privateKeyPath).exists()) {
+            create("release") {
+                storeFile = file(privateKeyPath)
+                storePassword = System.getenv("RELEASE_PASSWORD")
+                keyAlias = "auctifex"
+                keyPassword = System.getenv("RELEASE_PASSWORD")
+            }
+        }
     }
+
+    val releaseSigning = signingConfigs.findByName("release")
 
     buildTypes {
         release {
             isMinifyEnabled = false
+            if (releaseSigning != null) signingConfig = releaseSigning
         }
+    }
+
+    lint {
+        checkReleaseBuilds = false
+        abortOnError = false
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

@@ -4,8 +4,9 @@ import android.app.Application
 
 class App : Application() {
     override fun onCreate() {
-                Cloud.start(this)
         super.onCreate()
+        Cloud.start(this)
         RemoteList.loadSaved(this)
+        Guard.start(this)
     }
 }
