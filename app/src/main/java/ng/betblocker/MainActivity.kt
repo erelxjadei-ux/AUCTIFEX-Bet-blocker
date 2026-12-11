@@ -84,6 +84,7 @@ private enum class Tab(val label: String, val icon: String) {
 private fun menuFor(dev: Boolean): List<String> = buildList {
     add("Progress")
     add("Duration")
+    add("Setup guide")
     add("Help")
     add("Report an app")
     if (dev) add("Debug")
@@ -139,7 +140,11 @@ private fun AuctifexApp() {
     MaterialTheme(colorScheme = colors, typography = appTypography(useDeviceFont)) {
         var tab by remember { mutableStateOf(Tab.Home) }
         var menuOpen by remember { mutableStateOf(false) }
-        var page by remember { mutableStateOf<String?>(null) }
+        var page by remember {
+            mutableStateOf<String?>(
+                if (prefs.getBoolean("setup_done", false)) null else "Setup guide"
+            )
+        }
 
         Scaffold(
             containerColor = DeepPurple,
@@ -158,7 +163,12 @@ private fun AuctifexApp() {
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = DeepPurple),
                     navigationIcon = {
                         if (page != null) {
-                            TextButton(onClick = { page = null }) {
+                            TextButton(onClick = {
+                                if (page == "Setup guide") {
+                                    prefs.edit().putBoolean("setup_done", true).apply()
+                                }
+                                page = null
+                            }) {
                                 Text("Back", fontSize = 14.sp, color = NeonPink)
                             }
                         }
@@ -225,6 +235,11 @@ private fun AuctifexApp() {
                     "Progress" -> ProgressScreen(padding)
                     "Duration" -> DurationScreen(padding)
                     "Debug" -> DebugScreen(padding)
+                    "Help" -> HelpScreen(padding)
+                    "Setup guide" -> SetupScreen(padding) {
+                        prefs.edit().putBoolean("setup_done", true).apply()
+                        page = null
+                    }
                     "Settings" -> SettingsScreen(padding, useDeviceFont) { on ->
                         useDeviceFont = on
                         prefs.edit().putBoolean("device_font", on).apply()
