@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 jobs:
-  debug-apk:
+  release-apk:
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
@@ -26,11 +26,16 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Restore the legacy signing key
+      - name: Restore the existing release signing key
+        env:
+          KS: ${{ secrets.RELEASE_KEYSTORE_B64 }}
         run: |
-          test -s app/debug.keystore.b64
-          base64 --decode app/debug.keystore.b64 > app/debug.keystore
-          test -s app/debug.keystore
+          if [ -z "$KS" ]; then
+            echo "RELEASE_KEYSTORE_B64 is not configured; refusing to create an APK signed with the wrong key." >&2
+            exit 1
+          fi
+          printf '%s' "$KS" | base64 --decode > "$RUNNER_TEMP/release.keystore"
+          test -s "$RUNNER_TEMP/release.keystore"
 
       - name: Use preinstalled Android SDK build tools
         run: |
@@ -47,20 +52,22 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Build debug APK
-        run: gradle --no-daemon :app:assembleDebug
+      - name: Build signed release APK
+        env:
+          RELEASE_KEYSTORE: ${{ runner.temp }}/release.keystore
+          RELEASE_PASSWORD: ${{ secrets.RELEASE_PASSWORD }}
+        run: gradle --no-daemon :app:assembleRelease
 
-      - name: Verify APK signature and package
+      - name: Verify release signature and package
         run: |
-          APK=app/build/outputs/apk/debug/app-debug.apk
+          APK=app/build/outputs/apk/release/app-release.apk
           test -s "$APK"
           apksigner verify --verbose "$APK"
           aapt dump badging "$APK" | grep -E "package: name='ng.betblocker' versionCode='29'"
 
-      - name: Upload debug APK
+      - name: Upload signed release APK
         uses: actions/upload-artifact@v4
         with:
-          name: auctifex-build-29-debug
-          path: app/build/outputs/apk/debug/*.apk
+          name: auctifex-build-29-release
+          path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
-
