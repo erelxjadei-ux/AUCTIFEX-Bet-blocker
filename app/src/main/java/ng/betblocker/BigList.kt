@@ -108,7 +108,6 @@ object BigList {
             if (!force && now - p.getLong("checked", 0L) < EVERY_MS) {
                 return@withContext "skipped"
             }
-            if (!onWifi(c)) return@withContext "wifi"
             var conn: HttpURLConnection? = null
             try {
                 conn = URL(BASE + "biglist.json").openConnection() as HttpURLConnection
