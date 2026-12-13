@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalTextApi::class)
+@file:OptIn(ExperimentalMaterial3Api::class)
 
 package ng.betblocker
 
@@ -19,11 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.ExperimentalTextApi
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontVariation
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
@@ -35,36 +31,27 @@ private val DeepPurple = Color(0xFF000000)
 private val PanelPurple = Color(0xFF151517)
 private val SoftText = Color(0xFFB4B4BA)
 
-private val Audiowide = FontFamily(Font(R.font.audiowide))
-private val Exo2 = FontFamily(
-    Font(R.font.exo2, FontWeight.Normal,
-        variationSettings = FontVariation.Settings(FontVariation.weight(400))),
-    Font(R.font.exo2, FontWeight.Medium,
-        variationSettings = FontVariation.Settings(FontVariation.weight(500))),
-    Font(R.font.exo2, FontWeight.Bold,
-        variationSettings = FontVariation.Settings(FontVariation.weight(700)))
-)
-
 private fun appTypography(useDeviceFont: Boolean): Typography {
-    val title = if (useDeviceFont) FontFamily.Default else Audiowide
-    val body = if (useDeviceFont) FontFamily.Default else Exo2
+    // Use bundled-safe system fonts; avoids references to font resources that
+    // are not present in this repository checkout.
+    val family = FontFamily.Default
     val d = Typography()
     return d.copy(
-        displayLarge = d.displayLarge.copy(fontFamily = title),
-        displayMedium = d.displayMedium.copy(fontFamily = title),
-        displaySmall = d.displaySmall.copy(fontFamily = title),
-        headlineLarge = d.headlineLarge.copy(fontFamily = title),
-        headlineMedium = d.headlineMedium.copy(fontFamily = title),
-        headlineSmall = d.headlineSmall.copy(fontFamily = title),
-        titleLarge = d.titleLarge.copy(fontFamily = title),
-        titleMedium = d.titleMedium.copy(fontFamily = body),
-        titleSmall = d.titleSmall.copy(fontFamily = body),
-        bodyLarge = d.bodyLarge.copy(fontFamily = body),
-        bodyMedium = d.bodyMedium.copy(fontFamily = body),
-        bodySmall = d.bodySmall.copy(fontFamily = body),
-        labelLarge = d.labelLarge.copy(fontFamily = body),
-        labelMedium = d.labelMedium.copy(fontFamily = body),
-        labelSmall = d.labelSmall.copy(fontFamily = body)
+        displayLarge = d.displayLarge.copy(fontFamily = family),
+        displayMedium = d.displayMedium.copy(fontFamily = family),
+        displaySmall = d.displaySmall.copy(fontFamily = family),
+        headlineLarge = d.headlineLarge.copy(fontFamily = family),
+        headlineMedium = d.headlineMedium.copy(fontFamily = family),
+        headlineSmall = d.headlineSmall.copy(fontFamily = family),
+        titleLarge = d.titleLarge.copy(fontFamily = family),
+        titleMedium = d.titleMedium.copy(fontFamily = family),
+        titleSmall = d.titleSmall.copy(fontFamily = family),
+        bodyLarge = d.bodyLarge.copy(fontFamily = family),
+        bodyMedium = d.bodyMedium.copy(fontFamily = family),
+        bodySmall = d.bodySmall.copy(fontFamily = family),
+        labelLarge = d.labelLarge.copy(fontFamily = family),
+        labelMedium = d.labelMedium.copy(fontFamily = family),
+        labelSmall = d.labelSmall.copy(fontFamily = family)
     )
 }
 
@@ -110,7 +97,6 @@ private fun AuctifexApp() {
         }
     }
 
-    // Keeps the website filter running while any website is locked.
     LaunchedEffect(Unit) {
         while (true) {
             SiteFilterService.ensureRunning(context)
@@ -118,7 +104,6 @@ private fun AuctifexApp() {
         }
     }
 
-    // Every 30 minutes: blocklist, big list (daily, Wi-Fi only) and announcements.
     LaunchedEffect(Unit) {
         while (true) {
             RemoteList.refresh(context)
@@ -191,9 +176,7 @@ private fun AuctifexApp() {
                                         onClick = {
                                             menuOpen = false
                                             if (item == "Report an app") {
-                                                context.startActivity(
-                                                    Intent(context, ReportActivity::class.java)
-                                                )
+                                                context.startActivity(Intent(context, ReportActivity::class.java))
                                             } else {
                                                 page = item
                                             }
@@ -250,11 +233,7 @@ private fun AuctifexApp() {
                         Modifier.fillMaxSize().padding(padding),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(
-                            text = p,
-                            color = NeonPink,
-                            style = MaterialTheme.typography.headlineMedium
-                        )
+                        Text(text = p, color = NeonPink, style = MaterialTheme.typography.headlineMedium)
                     }
                 }
             }
