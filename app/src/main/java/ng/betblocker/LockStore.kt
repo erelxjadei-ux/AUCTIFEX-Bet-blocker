@@ -86,7 +86,7 @@ object LockStore {
     fun anyLocked(c: Context): Boolean {
         val t = now(c)
         val p = prefs(c)
-        return allIds().any { id ->
+        return allIds(c).any { id ->
             if (p.getLong("exit_start_$id", 0L) != 0L) settle(c, id)
             p.getLong("app_$id", 0L) > t
         }
