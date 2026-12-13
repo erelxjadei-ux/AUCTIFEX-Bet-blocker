@@ -22,7 +22,7 @@ fun HomeScreen(padding: PaddingValues) {
         }
     }
     val active = remember(tick) {
-        LockStore.allIds()
+        LockStore.allIds(context)
             .map { it to LockStore.remainingMs(context, it) }
             .filter { it.second > 0 }
             .sortedBy { it.second }
