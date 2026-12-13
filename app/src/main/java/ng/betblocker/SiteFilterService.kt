@@ -162,6 +162,7 @@ class SiteFilterService : VpnService() {
             if (end <= start) return
             val dns = p.copyOfRange(start, end)
             val q = parseQuery(dns)
+            q?.first?.let { DomainHistory.record(this, it) }
             val reply: ByteArray? =
                 if (q != null && isBlocked(q.first)) blockedAnswer(dns, q.second)
                 else forward(dns)
