@@ -26,7 +26,7 @@ class LockedActivity : ComponentActivity() {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color(0xFF14002E))
+                    .background(Color(0xFF000000))
                     .padding(32.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
@@ -35,20 +35,20 @@ class LockedActivity : ComponentActivity() {
                 Spacer(Modifier.height(16.dp))
                 Text(
                     "$brand is locked",
-                    color = Color(0xFFFF2BD6),
+                    color = Color(0xFFF2F2F5),
                     fontSize = 26.sp,
                     textAlign = TextAlign.Center
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
                     "$days days left",
-                    color = Color(0xFF00B7FF),
+                    color = Color(0xFFC9C9CF),
                     fontSize = 20.sp
                 )
                 Spacer(Modifier.height(16.dp))
                 Text(
                     "You chose this lock to protect yourself. Stay strong.",
-                    color = Color(0xFFC9B8E8),
+                    color = Color(0xFFB4B4BA),
                     fontSize = 16.sp,
                     textAlign = TextAlign.Center
                 )
@@ -56,9 +56,9 @@ class LockedActivity : ComponentActivity() {
                 Button(
                     onClick = { goHome() },
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFFFF2BD6)
+                        containerColor = Color(0xFFF2F2F5)
                     )
-                ) { Text("Go to home screen", color = Color.White) }
+                ) { Text("Go to home screen", color = Color.Black) }
                 Spacer(Modifier.height(12.dp))
                 TextButton(onClick = {
                     startActivity(
@@ -66,7 +66,7 @@ class LockedActivity : ComponentActivity() {
                             .putExtra("kind", "wrong_block")
                             .putExtra("name", brand)
                     )
-                }) { Text("Report wrong block", color = Color(0xFFC9B8E8)) } 
+                }) { Text("Report wrong block", color = Color(0xFFB4B4BA)) } 
             }
         }
     }

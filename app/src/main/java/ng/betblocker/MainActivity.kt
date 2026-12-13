@@ -29,12 +29,11 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.delay
 
-private val NeonBlue = Color(0xFF00B7FF)
-private val NeonPink = Color(0xFFFF2BD6)
-private val DeepPurple = Color(0xFF14002E)
-private val PanelPurple = Color(0xFF220B45)
-private val SoftText = Color(0xFFC9B8E8)
-
+private val NeonBlue = Color(0xFFC9C9CF)
+private val NeonPink = Color(0xFFF2F2F5)
+private val DeepPurple = Color(0xFF000000)
+private val PanelPurple = Color(0xFF151517)
+private val SoftText = Color(0xFFB4B4BA)
 private val Audiowide = FontFamily(Font(R.font.audiowide))
 private val Exo2 = FontFamily(
     Font(R.font.exo2, FontWeight.Normal,
@@ -128,13 +127,16 @@ private fun AuctifexApp() {
         }
     }
 
-    val colors = darkColorScheme(
-        primary = NeonBlue,
-        secondary = NeonPink,
+        val colors = darkColorScheme(
+        primary = Color(0xFF7A7A84),
+        secondary = Color(0xFF7A7A84),
+        onPrimary = Color.White,
+        onSecondary = Color.White,
         background = DeepPurple,
         surface = PanelPurple,
         onBackground = Color.White,
         onSurface = Color.White
+    )   
     )
 
     MaterialTheme(colorScheme = colors, typography = appTypography(useDeviceFont)) {
