@@ -325,12 +325,16 @@ private fun BrandsScreen(padding: PaddingValues, siteMode: Boolean) {
                 style = MaterialTheme.typography.bodyMedium
             )
         }
+        item { LockAllCard(siteMode) }
         if (siteMode) {
             item { SiteFilterCard() }
+            item { CustomEntryCard(true) }
         } else {
             item { AccessibilityCard() }
             item { AdminCard() }
+            item { CustomEntryCard(false) }
         }
+        item { MasterLockAllCard() }
         items(brands, key = { it.name }) { brand ->
             val id = idOf(brand)
             val remaining = remember(tick, brand.name) { LockStore.remainingMs(context, id) }
