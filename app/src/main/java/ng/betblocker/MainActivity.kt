@@ -34,6 +34,7 @@ private val NeonPink = Color(0xFFF2F2F5)
 private val DeepPurple = Color(0xFF000000)
 private val PanelPurple = Color(0xFF151517)
 private val SoftText = Color(0xFFB4B4BA)
+
 private val Audiowide = FontFamily(Font(R.font.audiowide))
 private val Exo2 = FontFamily(
     Font(R.font.exo2, FontWeight.Normal,
@@ -127,7 +128,7 @@ private fun AuctifexApp() {
         }
     }
 
-        val colors = darkColorScheme(
+    val colors = darkColorScheme(
         primary = Color(0xFF7A7A84),
         secondary = Color(0xFF7A7A84),
         onPrimary = Color.White,
@@ -136,7 +137,6 @@ private fun AuctifexApp() {
         surface = PanelPurple,
         onBackground = Color.White,
         onSurface = Color.White
-    )   
     )
 
     MaterialTheme(colorScheme = colors, typography = appTypography(useDeviceFont)) {
