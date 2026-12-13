@@ -32,13 +32,15 @@ jobs:
           base64 --decode app/debug.keystore.b64 > app/debug.keystore
           test -s app/debug.keystore
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android build tools
+      - name: Use preinstalled Android SDK build tools
         run: |
-          sdkmanager --install "build-tools;34.0.0" "platform-tools"
-          echo "$ANDROID_HOME/build-tools/34.0.0" >> "$GITHUB_PATH"
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          test -d "$ANDROID_HOME/build-tools"
+          BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          test -n "$BUILD_TOOLS"
+          echo "$BUILD_TOOLS" >> "$GITHUB_PATH"
+          test -x "$BUILD_TOOLS/apksigner"
+          test -x "$BUILD_TOOLS/aapt"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
