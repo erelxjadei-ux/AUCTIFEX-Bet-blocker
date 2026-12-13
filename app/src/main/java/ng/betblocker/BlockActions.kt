@@ -56,7 +56,7 @@ private const val CUSTOM_LOCK_MS=30L*LockStore.DAY
     if(ok){entry="";refresh++}
    }){Text("Add to my blocklist")}
    if(msg.isNotBlank())Text(msg,color=Color.White)
-   if(entries.isNotEmpty())Text("Your entries (\${entries.size}): \${entries.joinToString(", ")}",color=Color.White,style=MaterialTheme.typography.bodySmall)
+   if(entries.isNotEmpty())Text("Your entries (${entries.size}): ${entries.joinToString(", ")}",color=Color.White,style=MaterialTheme.typography.bodySmall)
   }
  }
 }
