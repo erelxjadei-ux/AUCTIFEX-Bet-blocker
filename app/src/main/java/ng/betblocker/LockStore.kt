@@ -40,8 +40,10 @@ object LockStore {
         return true
     }
 
-    fun allIds(): List<String> =
-        Blocklist.brands.flatMap { listOf(it.name, siteId(it.name)) }
+    fun allIds(c: Context? = null): List<String> =
+        Blocklist.brands.flatMap { listOf(it.name, siteId(it.name)) } +
+            listOf(CustomBlockStore.CUSTOM_SITES_ID) +
+            (c?.let { CustomBlockStore.apps(it).map { pkg -> "Custom app: $pkg" } } ?: emptyList())
 
     fun display(id: String): String =
         if (id.startsWith(SITE_PREFIX)) id.removePrefix(SITE_PREFIX) + " (websites)"
