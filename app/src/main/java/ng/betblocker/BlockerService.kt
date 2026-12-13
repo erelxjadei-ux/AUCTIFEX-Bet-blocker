@@ -10,15 +10,26 @@ import android.widget.Toast
 
 class BlockerService : AccessibilityService() {
     private var lastBlockAt = 0L
+    private var lastBlockedBrand = ""
     private var lastGuardAt = 0L
     private val handler = Handler(Looper.getMainLooper())
+
+    override fun onServiceConnected() {
+        super.onServiceConnected()
+        // Keep the service subscribed to both app switches and window changes.
+        serviceInfo = serviceInfo.apply {
+            eventTypes = AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED or
+                AccessibilityEvent.TYPE_WINDOWS_CHANGED
+            notificationTimeout = 75
+        }
+    }
 
     private fun labelOf(pkg: String): String =
         try {
             packageManager.getApplicationLabel(
                 packageManager.getApplicationInfo(pkg, 0)
             ).toString()
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             ""
         }
 
@@ -40,12 +51,15 @@ class BlockerService : AccessibilityService() {
         val root = rootInActiveWindow ?: return
         val pkg = root.packageName?.toString()?.lowercase() ?: return
         if (!isSystemScreen(pkg)) return
+
         val sb = StringBuilder()
         collectText(root, sb, 0)
         val text = sb.toString().lowercase()
         if (!text.contains("auctifex")) return
-        // Lets you open VPN settings while the website filter is off.
+
+        // Allow VPN settings while the website filter is off.
         if (text.contains("vpn") && !SiteFilterService.isRunning) return
+
         val now = System.currentTimeMillis()
         if (now - lastGuardAt < 1500) return
         lastGuardAt = now
@@ -59,7 +73,10 @@ class BlockerService : AccessibilityService() {
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event == null) return
-        if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
+        if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED &&
+            event.eventType != AccessibilityEvent.TYPE_WINDOWS_CHANGED
+        ) return
+
         val pkg = event.packageName?.toString()?.lowercase() ?: return
         if (pkg == packageName.lowercase()) return
 
@@ -75,19 +92,48 @@ class BlockerService : AccessibilityService() {
 
         val brand = Blocklist.brands.firstOrNull { b ->
             b.matches(pkg, label) && LockStore.isLocked(this, b.name)
-        }?.name ?: return
+        }?.name ?: run {
+            lastBlockedBrand = ""
+            return
+        }
 
         val now = System.currentTimeMillis()
-        if (now - lastBlockAt < 800) return
+        if (brand == lastBlockedBrand && now - lastBlockAt < 1400L) return
+        lastBlockedBrand = brand
         lastBlockAt = now
 
-        performGlobalAction(GLOBAL_ACTION_HOME)
-        handler.postDelayed({
-            val intent = Intent(this, LockedActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                .putExtra("brand", brand)
+        showLockScreen(brand)
+    }
+
+    private fun showLockScreen(brand: String) {
+        val intent = Intent(this, LockedActivity::class.java)
+            .addFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK or
+                    Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                    Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS
+            )
+            .putExtra("brand", brand)
+
+        // Try the lock screen immediately. Waiting until after HOME can cause
+        // some Android skins to drop the activity launch from an accessibility service.
+        try {
             startActivity(intent)
-        }, 250)
+        } catch (error: Exception) {
+            DebugLog.record(this, "lock_launch_failed", error.javaClass.simpleName)
+            // Fallback for devices that reject the first background launch.
+            performGlobalAction(GLOBAL_ACTION_HOME)
+            handler.postDelayed({
+                try {
+                    startActivity(intent)
+                } catch (retryError: Exception) {
+                    DebugLog.record(
+                        this,
+                        "lock_retry_failed",
+                        retryError.javaClass.simpleName
+                    )
+                }
+            }, 350L)
+        }
     }
 
     override fun onInterrupt() {}
