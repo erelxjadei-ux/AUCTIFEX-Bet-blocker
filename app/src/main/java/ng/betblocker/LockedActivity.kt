@@ -2,6 +2,7 @@ package ng.betblocker
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -19,6 +20,13 @@ private const val DAY_MS = 24L * 60 * 60 * 1000
 class LockedActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // Keep the protection screen visible if the phone display is locked.
+        window.addFlags(
+            WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
+                WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
+        )
+
         val brand = intent.getStringExtra("brand") ?: ""
         val days = (LockStore.remainingMs(this, brand) + DAY_MS - 1) / DAY_MS
 
@@ -66,7 +74,7 @@ class LockedActivity : ComponentActivity() {
                             .putExtra("kind", "wrong_block")
                             .putExtra("name", brand)
                     )
-                }) { Text("Report wrong block", color = Color(0xFFB4B4BA)) } 
+                }) { Text("Report wrong block", color = Color(0xFFB4B4BA)) }
             }
         }
     }
