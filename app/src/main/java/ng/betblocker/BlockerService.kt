@@ -90,12 +90,15 @@ class BlockerService : AccessibilityService() {
             }
         }
 
-        val brand = Blocklist.brands.firstOrNull { b ->
-            b.matches(pkg, label) && LockStore.isLocked(this, b.name)
-        }?.name ?: run {
-            lastBlockedBrand = ""
-            return
-        }
+        val customPackage = CustomBlockStore.isAppBlocked(this, pkg)
+        val brand = if (customPackage) "Custom app: $pkg" else
+            Blocklist.brands.firstOrNull { b ->
+                b.matches(pkg, label) && LockStore.isLocked(this, b.name)
+            }?.name ?: run {
+                lastBlockedBrand = ""
+                return
+            }
+        if (customPackage && !LockStore.isLocked(this, brand)) return
 
         val now = System.currentTimeMillis()
         if (brand == lastBlockedBrand && now - lastBlockAt < 1400L) return
