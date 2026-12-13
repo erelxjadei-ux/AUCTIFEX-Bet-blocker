@@ -93,12 +93,14 @@ object LockStore {
     }
 
     fun anySiteLocked(c: Context): Boolean =
-        Blocklist.brands.any { isLocked(c, siteId(it.name)) }
+        Blocklist.brands.any { isLocked(c, siteId(it.name)) } ||
+            isLocked(c, CustomBlockStore.CUSTOM_SITES_ID)
 
     fun lockedSiteDomains(c: Context): List<String> =
         Blocklist.brands
             .filter { isLocked(c, siteId(it.name)) }
-            .flatMap { it.domains }
+            .flatMap { it.domains } +
+            CustomBlockStore.lockedCustomSites(c)
 
     fun lockedForMs(c: Context, brand: String): Long {
         val s = prefs(c).getLong("start_$brand", 0L)
