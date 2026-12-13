@@ -12,8 +12,8 @@ android {
         applicationId = "ng.betblocker"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 29
+        versionName = "29"
     }
 
     signingConfigs {
@@ -23,7 +23,8 @@ android {
             keyAlias = "androiddebugkey"
             keyPassword = "android"
         }
-        // Private key: only used when the build robot provides it.
+        // Optional private release key; the public legacy debug key is used
+        // for CI debug builds so they remain compatible with the old APK line.
         val privateKeyPath = System.getenv("RELEASE_KEYSTORE")
         if (privateKeyPath != null && file(privateKeyPath).exists()) {
             create("release") {
