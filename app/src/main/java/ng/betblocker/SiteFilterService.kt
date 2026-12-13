@@ -143,6 +143,7 @@ class SiteFilterService : VpnService() {
             cachedAt = t
         }
         if (cached.any { name == it || name.endsWith(".$it") }) return true
+        if (CustomBlockStore.lockedCustomSites(this).any { name == it || name.endsWith(".$it") }) return true
         return bigLocked && BigList.contains(this, name)
     }
 
