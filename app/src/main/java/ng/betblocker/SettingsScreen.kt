@@ -147,7 +147,7 @@ fun SettingsScreen(
                 }
             }
         }
-        item { BlocklistCard() }
+        item { BlocklistCard() }\n        item { DiscoveredDomainsCard() }
         item { BigListCard() }
         item { StrictCard() }
         item { TrustedCard() }
