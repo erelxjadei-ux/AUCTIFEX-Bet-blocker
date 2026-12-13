@@ -40,7 +40,7 @@ fun BigListCard() {
                         style = MaterialTheme.typography.titleMedium
                     )
                     Text(
-                        "Adds a lock called \"Other betting sites\" (Blocked sites tab) covering about 115,000 more betting websites. Downloads about 0.7 MB, on Wi-Fi only, and updates daily.",
+                        "Adds a lock called \"Other betting sites\" (Blocked sites tab) covering about 115,000 more betting websites. Downloads about 0.7 MB, over Wi-Fi or mobile data and updates daily.",
                         color = soft,
                         style = MaterialTheme.typography.bodyMedium
                     )
@@ -77,7 +77,6 @@ fun BigListCard() {
                         message = when {
                             r == "updated" -> "Downloaded."
                             r == "uptodate" -> "Already up to date."
-                            r == "wifi" -> "Connect to Wi-Fi to download."
                             r == "failed" -> "Could not reach the list. Check your internet."
                             r == "empty" -> "The online list is empty. It may not be published yet."
                             r.startsWith("http") -> "The list was not found online yet."
@@ -85,7 +84,7 @@ fun BigListCard() {
                         }
                         tick++
                     }
-                }) { Text("Download now (Wi-Fi only)") }
+                }) { Text("Download now (Wi-Fi or mobile data)") }
             }
             if (message.isNotEmpty()) {
                 Text(message, color = Color.White, style = MaterialTheme.typography.bodyMedium)
