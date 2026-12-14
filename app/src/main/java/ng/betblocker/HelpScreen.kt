@@ -141,7 +141,7 @@ fun HelpScreen(padding: PaddingValues) {
         item {
             Section(
                 "Big betting-site list",
-                "In Settings you can add about 115,000 more betting websites as one extra lock called Other betting sites. It downloads about 0.7 MB on Wi-Fi only."
+                "The app also covers over 400,000 more betting websites with one extra lock called Other betting sites. It comes with the app, cannot be turned off, and updates daily on Wi-Fi or mobile data."
             )
         }
         item {

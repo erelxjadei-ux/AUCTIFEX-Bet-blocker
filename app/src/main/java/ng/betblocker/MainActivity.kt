@@ -118,7 +118,7 @@ private fun AuctifexApp() {
         }
     }
 
-    // Every 30 minutes: blocklist, big list (daily, Wi-Fi only) and announcements.
+    // Every 30 minutes: blocklist, big list (daily, any network) and announcements.
     LaunchedEffect(Unit) {
         while (true) {
             RemoteList.refresh(context)

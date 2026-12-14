@@ -32,22 +32,18 @@ object BigList {
     private fun prefs(c: Context) = c.getSharedPreferences("biglist", Context.MODE_PRIVATE)
     private fun file(c: Context) = File(c.filesDir, "biglist.bin")
 
-    fun enabled(c: Context): Boolean = prefs(c).getBoolean("on", false)
+    // Always on: the list is mandatory and cannot be turned off.
+    fun enabled(c: Context): Boolean = true
 
     fun setEnabled(c: Context, on: Boolean) {
-        prefs(c).edit().putBoolean("on", on).apply()
-        if (!on) {
-            file(c).delete()
-            data = null
-            prefs(c).edit().remove("version").remove("checked").apply()
-        }
+        // Kept so older code compiles. The big list can no longer be turned off.
     }
 
     fun version(c: Context): Int = prefs(c).getInt("version", 0)
 
     fun count(c: Context): Int {
-        val f = file(c)
-        return if (f.exists()) (f.length() / REC).toInt() else 0
+        val d = data ?: load(c)
+        return if (d != null) d.size / REC else 0
     }
 
     fun onWifi(c: Context): Boolean {
@@ -62,9 +58,19 @@ object BigList {
 
     private fun load(c: Context): ByteArray? {
         val f = file(c)
-        if (!f.exists()) return null
-        val d = try { f.readBytes() } catch (e: Exception) { return null }
-        if (d.isEmpty() || d.size % REC != 0) return null
+        var d: ByteArray? = null
+        if (f.exists()) {
+            d = try { f.readBytes() } catch (e: Exception) { null }
+        }
+        if (d == null || d.isEmpty() || d.size % REC != 0) {
+            // Nothing downloaded yet: use the copy that came inside the app.
+            d = try {
+                c.assets.open("biglist.bin").use { it.readBytes() }
+            } catch (e: Exception) {
+                null
+            }
+        }
+        if (d == null || d.isEmpty() || d.size % REC != 0) return null
         data = d
         return d
     }
@@ -99,7 +105,7 @@ object BigList {
         return false
     }
 
-    // Returns "updated", "uptodate", "skipped", "off", "wifi", "empty", "failed" or "http <code>".
+    // Returns "updated", "uptodate", "skipped", "off", "empty", "failed" or "http <code>".
     suspend fun refresh(c: Context, force: Boolean = false): String =
         withContext(Dispatchers.IO) {
             if (!enabled(c)) return@withContext "off"
@@ -108,7 +114,6 @@ object BigList {
             if (!force && now - p.getLong("checked", 0L) < EVERY_MS) {
                 return@withContext "skipped"
             }
-            if (!onWifi(c)) return@withContext "wifi"
             var conn: HttpURLConnection? = null
             try {
                 conn = URL(BASE + "biglist.json").openConnection() as HttpURLConnection

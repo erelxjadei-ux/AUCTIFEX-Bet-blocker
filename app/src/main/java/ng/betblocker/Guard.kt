@@ -24,6 +24,11 @@ object Guard {
                     }
                 }
                 try {
+                    // Keeps trying (any network) until the big list is downloaded and then daily.
+                    kotlinx.coroutines.runBlocking { BigList.refresh(app) }
+                } catch (e: Exception) {
+                }
+                try {
                     SiteFilterService.ensureRunning(app)
                 } catch (e: Exception) {
                 }

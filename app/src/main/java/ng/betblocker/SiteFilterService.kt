@@ -135,6 +135,8 @@ class SiteFilterService : VpnService() {
         }
     }
 
+    private val BET_TLDS = listOf(".bet", ".casino", ".poker", ".bingo", ".lotto", ".gambling", ".bet.br")
+
     private fun isBlocked(name: String): Boolean {
         val t = System.currentTimeMillis()
         if (t - cachedAt > 3000) {
@@ -143,7 +145,10 @@ class SiteFilterService : VpnService() {
             cachedAt = t
         }
         if (cached.any { name == it || name.endsWith(".$it") }) return true
-        return bigLocked && BigList.contains(this, name)
+        if (!bigLocked) return false
+        // Websites ending in these are betting sites by definition.
+        if (BET_TLDS.any { name.endsWith(it) }) return true
+        return BigList.contains(this, name)
     }
 
     private fun handlePacket(p: ByteArray, out: FileOutputStream) {

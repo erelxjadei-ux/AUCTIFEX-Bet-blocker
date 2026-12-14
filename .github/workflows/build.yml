@@ -31,6 +31,12 @@ jobs:
           curl -fsSL -o app/src/main/res/font/audiowide.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/audiowide/Audiowide-Regular.ttf"
           curl -fsSL -o app/src/main/res/font/exo2.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/exo2/Exo2%5Bwght%5D.ttf"
 
+      - name: Bundle lists inside the app
+        run: |
+          mkdir -p app/src/main/assets
+          cp docs/blocklist.json app/src/main/assets/blocklist.json
+          cp docs/biglist.bin app/src/main/assets/biglist.bin
+
       - name: Restore old public key
         run: base64 -d app/debug.keystore.b64 > app/debug.keystore
 

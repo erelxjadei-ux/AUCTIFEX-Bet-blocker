@@ -23,8 +23,20 @@ object RemoteList {
     // Loads the last downloaded list when the app starts.
     fun loadSaved(c: Context) {
         try {
+            // The list that came inside the app, plus the newest downloaded one.
+            val all = ArrayList<Brand>()
+            try {
+                all.addAll(parse(c.assets.open("blocklist.json").bufferedReader().use { it.readText() }))
+            } catch (e: Exception) {
+            }
             val f = file(c)
-            if (f.exists()) Blocklist.setRemote(parse(f.readText()))
+            if (f.exists()) {
+                try {
+                    all.addAll(parse(f.readText()))
+                } catch (e: Exception) {
+                }
+            }
+            if (all.isNotEmpty()) Blocklist.setRemote(all)
         } catch (e: Exception) {
         }
     }

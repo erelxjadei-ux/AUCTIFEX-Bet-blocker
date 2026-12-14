@@ -380,7 +380,7 @@ private fun BrandsScreen(padding: PaddingValues, siteMode: Boolean) {
                             if (brand.name == BigList.NAME) {
                                 val n = BigList.count(context)
                                 if (n > 0) "Blocks about $n other betting websites from a public list"
-                                else "List not downloaded yet. Turn it on in Settings (Wi-Fi only)."
+                                else "List not downloaded yet. It downloads by itself when you are online."
                             } else if (brand.domains.isEmpty()) "No websites in the list yet"
                             else "Blocks: " + brand.domains.take(2).joinToString(", ") +
                                 (if (brand.domains.size > 2) " +${brand.domains.size - 2} more" else "")
