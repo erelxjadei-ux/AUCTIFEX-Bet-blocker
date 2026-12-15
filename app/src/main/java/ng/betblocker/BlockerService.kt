@@ -73,11 +73,38 @@ class BlockerService : AccessibilityService() {
         ).show()
     }
 
+    // While websites are locked, other VPN and proxy apps are closed. Android allows only one VPN,
+    // so one of them would switch the website filter off.
+    private fun isOtherVpnApp(pkg: String, label: String): Boolean {
+        val l = label.lowercase()
+        val words = listOf("vpn", "proxy", "windscribe", "psiphon", "tunnelbear", "onedotone", "wireguard", "shadowsocks", "v2ray")
+        return words.any { pkg.contains(it) || l.replace(" ", "").contains(it) }
+    }
+
+    private fun blockVpnApp(pkg: String, label: String): Boolean {
+        if (!LockStore.anySiteLocked(this)) return false
+        if (!isOtherVpnApp(pkg, label)) return false
+        val now = System.currentTimeMillis()
+        if (now - lastBlockAt < 800) return true
+        lastBlockAt = now
+        performGlobalAction(GLOBAL_ACTION_HOME)
+        handler.postDelayed({
+            startActivity(
+                Intent(this, LockedActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                    .putExtra("brand", "VPN app")
+                    .putExtra("site", label.ifBlank { pkg } + " (VPN apps are closed while websites are locked)")
+            )
+        }, 250)
+        return true
+    }
+
     // Blocks the app on screen if it belongs to a locked brand.
     private fun blockIfLocked(pkg: String) {
         if (pkg == packageName.lowercase()) return
         if (isSystemScreen(pkg)) return
         val label = labelOf(pkg)
+        if (blockVpnApp(pkg, label)) return
         val brand = Blocklist.brands.firstOrNull { b ->
             b.matches(pkg, label) && LockStore.isLocked(this, b.name)
         }?.name ?: return
