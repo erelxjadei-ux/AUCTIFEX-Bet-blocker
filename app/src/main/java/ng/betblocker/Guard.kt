@@ -10,6 +10,32 @@ object Guard {
     private var started = false
     private var offRounds = 0
 
+    // Starts the website filter again the moment the internet comes back or changes network.
+    private fun watchNetwork(app: Context) {
+        try {
+            val cm = app.getSystemService(Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
+            cm.registerDefaultNetworkCallback(object : android.net.ConnectivityManager.NetworkCallback() {
+                override fun onAvailable(network: android.net.Network) {
+                    try {
+                        SiteFilterService.ensureRunning(app)
+                    } catch (e: Exception) {
+                    }
+                }
+
+                override fun onCapabilitiesChanged(
+                    network: android.net.Network,
+                    caps: android.net.NetworkCapabilities
+                ) {
+                    try {
+                        SiteFilterService.ensureRunning(app)
+                    } catch (e: Exception) {
+                    }
+                }
+            })
+        } catch (e: Exception) {
+        }
+    }
+
     // Tells the person when blocking has stopped while locks are active.
     private fun checkProtection(app: Context) {
         if (!LockStore.anyLocked(app)) {
@@ -44,6 +70,7 @@ object Guard {
         if (started) return
         started = true
         val app = c.applicationContext
+        watchNetwork(app)
         val t = Thread {
             var round = 0
             while (true) {
