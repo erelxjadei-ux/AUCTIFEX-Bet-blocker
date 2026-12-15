@@ -95,14 +95,6 @@ class BlockerService : AccessibilityService() {
         }, 250)
     }
 
-    private val browsers = setOf(
-        "com.android.chrome", "com.chrome.beta", "com.chrome.dev", "org.mozilla.firefox",
-        "org.mozilla.fenix", "org.mozilla.firefox_beta", "com.sec.android.app.sbrowser",
-        "com.opera.browser", "com.opera.mini.native", "com.brave.browser",
-        "com.microsoft.emmx", "com.duckduckgo.mobile.android", "com.UCMobile.intl",
-        "com.uc.browser.en", "com.transsion.phoenix", "com.mi.globalbrowser",
-        "com.android.browser", "com.kiwibrowser.browser", "org.chromium.webview_shell"
-    )
     private val urlIds = listOf(
         "url_bar", "url_field", "mozac_browser_toolbar_url_view", "url_bar_title",
         "location_bar_edit_text", "search_box_text", "address_bar_text", "toolbar_url_text"
@@ -118,6 +110,24 @@ class BlockerService : AccessibilityService() {
             val t = nodes?.firstOrNull()?.text?.toString()
             if (!t.isNullOrBlank()) return t
         }
+        // Unknown browser: look for any box whose id mentions url, address or omnibox.
+        val budget = intArrayOf(400)
+        return findUrlNode(root, 0, budget)
+    }
+
+    private fun findUrlNode(n: AccessibilityNodeInfo?, depth: Int, budget: IntArray): String? {
+        if (n == null || depth > 14 || budget[0]-- <= 0) return null
+        val id = n.viewIdResourceName?.lowercase() ?: ""
+        if ((id.contains("url") || id.contains("address") || id.contains("omnibox")) &&
+            !id.contains("hurl")
+        ) {
+            val t = n.text?.toString()
+            if (!t.isNullOrBlank()) return t
+        }
+        for (i in 0 until n.childCount) {
+            val r = findUrlNode(n.getChild(i), depth + 1, budget)
+            if (r != null) return r
+        }
         return null
     }
 
@@ -125,7 +135,7 @@ class BlockerService : AccessibilityService() {
     // (for example because another VPN replaced the filter), close it.
     // The address is only compared in memory. It is never saved or sent.
     private fun checkBrowser(root: AccessibilityNodeInfo, pkg: String) {
-        if (pkg !in browsers) return
+        if (pkg == packageName.lowercase() || isSystemScreen(pkg)) return
         if (!LockStore.anySiteLocked(this)) return
         val text = urlFrom(root, pkg) ?: return
         if (text.contains(' ')) return
