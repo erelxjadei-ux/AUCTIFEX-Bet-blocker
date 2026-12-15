@@ -178,7 +178,10 @@ fun ProtectCard() {
             title = if (active) "Add more time" else "Protect me now",
             message = (if (found > 0) "Found $found betting app" + (if (found == 1) "" else "s") + " on this phone. " else "") +
                 "This locks ${Blocklist.brands.size} brands (apps and websites) plus the big list of over 400,000 sites. " +
-                "Apps found later are locked too.",
+                "Apps found later are locked too." +
+                (if (!VpnGuard.alwaysOn(context))
+                    "\n\nTip: switch on Always-on VPN first (Blocked sites tab), so the website filter can't be switched off or replaced. It is easier before locking."
+                else ""),
             confirmLabel = if (active) "Add time" else "Lock everything",
             onDismiss = { show = false },
             onConfirm = { ms ->

@@ -108,7 +108,7 @@ fun SetupScreen(padding: PaddingValues, onDone: () -> Unit) {
         item {
             StepTitle(4, "Website filter", SiteFilterService.isRunning)
             Text(
-                "Needed to block betting websites. It uses a private on-phone connection and sends nothing to us.",
+                "Needed to block betting websites. It uses a private on-phone connection and sends nothing to us. Turn it on, then tap Open VPN settings (Always-on) below, tap the gear next to AUCTIFEX Bet Blocker and switch on Always-on VPN and Block connections without VPN. Do this BEFORE step 6.",
                 color = soft,
                 style = MaterialTheme.typography.bodyMedium
             )

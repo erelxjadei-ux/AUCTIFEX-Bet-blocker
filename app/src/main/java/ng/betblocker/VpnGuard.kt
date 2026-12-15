@@ -28,8 +28,14 @@ object VpnGuard {
         false
     }
 
-    fun windowOpen(c: Context): Boolean =
-        System.currentTimeMillis() < prefs(c).getLong("until", 0L)
+    // Closes by itself as soon as Always-on VPN is detected, so VPN settings shut again.
+    fun windowOpen(c: Context): Boolean {
+        if (alwaysOn(c)) {
+            prefs(c).edit().putLong("until", 0L).apply()
+            return false
+        }
+        return System.currentTimeMillis() < prefs(c).getLong("until", 0L)
+    }
 
     // Windows left. They come back only when no website is locked.
     fun creditsLeft(c: Context): Int {
