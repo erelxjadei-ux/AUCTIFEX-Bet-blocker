@@ -95,12 +95,65 @@ class BlockerService : AccessibilityService() {
         }, 250)
     }
 
+    private val browsers = setOf(
+        "com.android.chrome", "com.chrome.beta", "com.chrome.dev", "org.mozilla.firefox",
+        "org.mozilla.fenix", "org.mozilla.firefox_beta", "com.sec.android.app.sbrowser",
+        "com.opera.browser", "com.opera.mini.native", "com.brave.browser",
+        "com.microsoft.emmx", "com.duckduckgo.mobile.android", "com.UCMobile.intl",
+        "com.uc.browser.en", "com.transsion.phoenix", "com.mi.globalbrowser",
+        "com.android.browser", "com.kiwibrowser.browser", "org.chromium.webview_shell"
+    )
+    private val urlIds = listOf(
+        "url_bar", "url_field", "mozac_browser_toolbar_url_view", "url_bar_title",
+        "location_bar_edit_text", "search_box_text", "address_bar_text", "toolbar_url_text"
+    )
+
+    private fun urlFrom(root: AccessibilityNodeInfo, pkg: String): String? {
+        for (id in urlIds) {
+            val nodes = try {
+                root.findAccessibilityNodeInfosByViewId("$pkg:id/$id")
+            } catch (e: Exception) {
+                null
+            }
+            val t = nodes?.firstOrNull()?.text?.toString()
+            if (!t.isNullOrBlank()) return t
+        }
+        return null
+    }
+
+    // Backup for the website filter: if the browser is showing a blocked website
+    // (for example because another VPN replaced the filter), close it.
+    // The address is only compared in memory. It is never saved or sent.
+    private fun checkBrowser(root: AccessibilityNodeInfo, pkg: String) {
+        if (pkg !in browsers) return
+        if (!LockStore.anySiteLocked(this)) return
+        val text = urlFrom(root, pkg) ?: return
+        if (text.contains(' ')) return
+        val host = CustomBlockStore.cleanDomain(text)
+        if (!host.contains('.') || host.length < 4) return
+        if (!SiteRules.isBlocked(this, host)) return
+        val now = System.currentTimeMillis()
+        if (now - lastBlockAt < 800) return
+        lastBlockAt = now
+        performGlobalAction(GLOBAL_ACTION_HOME)
+        handler.postDelayed({
+            startActivity(
+                Intent(this, LockedActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                    .putExtra("brand", host)
+                    .putExtra("site", host)
+            )
+        }, 250)
+    }
+
     // Backup check every 2 seconds, in case Android skips a screen-change event.
     private fun checkForeground() {
         if (!LockStore.anyLocked(this)) return
-        val pkg = rootInActiveWindow?.packageName?.toString()?.lowercase() ?: return
+        val root = rootInActiveWindow ?: return
+        val pkg = root.packageName?.toString()?.lowercase() ?: return
         if (isSystemScreen(pkg)) guardCheck()
         blockIfLocked(pkg)
+        checkBrowser(root, pkg)
     }
 
     override fun onServiceConnected() {

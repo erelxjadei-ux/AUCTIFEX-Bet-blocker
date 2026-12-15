@@ -123,6 +123,9 @@ object LockStore {
         allIds().forEach { lockUntil(c, it, until, t) }
     }
 
+    fun longestSiteRemainingMs(c: Context): Long =
+        siteIds().maxOfOrNull { remainingMs(c, it) } ?: 0L
+
     // Counts used by the Home dashboard.
     fun lockedAppBrands(c: Context): Int = appIds().count { isLocked(c, it) }
 

@@ -20,7 +20,10 @@ class LockedActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val brand = intent.getStringExtra("brand") ?: ""
-        val days = (LockStore.remainingMs(this, brand) + DAY_MS - 1) / DAY_MS
+        val site = intent.getStringExtra("site")
+        val left = if (site != null) LockStore.longestSiteRemainingMs(this)
+        else LockStore.remainingMs(this, brand)
+        val days = (left + DAY_MS - 1) / DAY_MS
 
         setContent {
             Column(
@@ -34,7 +37,7 @@ class LockedActivity : ComponentActivity() {
                 Text("🔒", fontSize = 64.sp)
                 Spacer(Modifier.height(16.dp))
                 Text(
-                    "$brand is locked",
+                    (if (site != null) "$site is blocked" else "$brand is locked"),
                     color = Color(0xFFF2F2F5),
                     fontSize = 26.sp,
                     textAlign = TextAlign.Center

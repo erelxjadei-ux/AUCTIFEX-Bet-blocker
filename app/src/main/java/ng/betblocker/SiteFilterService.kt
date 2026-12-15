@@ -52,15 +52,6 @@ class SiteFilterService : VpnService() {
     @Volatile
     private var active = false
 
-    @Volatile
-    private var cached: List<String> = emptyList()
-
-    @Volatile
-    private var cachedAt = 0L
-
-    @Volatile
-    private var bigLocked = false
-
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
             // Switching off is only allowed when no website is locked.
@@ -158,38 +149,9 @@ class SiteFilterService : VpnService() {
 
     private val seen: MutableSet<String> = java.util.Collections.synchronizedSet(HashSet<String>())
 
-    private val DOH_HOSTS = listOf(
-        "use-application-dns.net", "dns.google", "cloudflare-dns.com", "dns.quad9.net",
-        "doh.opendns.com", "dns.nextdns.io", "doh.dns.sb", "dns.adguard.com",
-        "doh.cleanbrowsing.org", "doh.mullvad.net"
-    )
+    private val seen: MutableSet<String> = java.util.Collections.synchronizedSet(HashSet<String>())
 
-    private val BET_WORDS = listOf("betting", "casino", "sportsbook", "gambling", "bookmaker", "sportybet", "bet9ja", "1xbet")
-    private val SAFE_HOSTS = listOf(
-        "wikipedia.org", "github.com", "github.io", "google.com", "youtube.com",
-        "gov.ng", "gov.uk", "bbc.com", "bbc.co.uk", "gamblealert.org"
-    )
-
-    private val BET_TLDS = listOf(".bet", ".casino", ".poker", ".bingo", ".lotto", ".gambling", ".bet.br")
-
-    private fun isBlocked(name: String): Boolean {
-        val t = System.currentTimeMillis()
-        if (t - cachedAt > 3000) {
-            cached = LockStore.lockedSiteDomains(this)
-            bigLocked = LockStore.isLocked(this, LockStore.siteId(BigList.NAME))
-            cachedAt = t
-        }
-        val anyLock = cached.isNotEmpty() || bigLocked
-        // Stops browsers from switching to their own encrypted DNS, which would skip this filter.
-        if (anyLock && DOH_HOSTS.any { name == it || name.endsWith(".$it") }) return true
-        if (cached.any { name == it || name.endsWith(".$it") }) return true
-        if (!bigLocked) return false
-        // Websites ending in these are betting sites by definition.
-        if (BET_TLDS.any { name.endsWith(it) }) return true
-        // Names that contain these words are betting sites, even if no list has them yet.
-        if (BET_WORDS.any { name.contains(it) } && SAFE_HOSTS.none { name == it || name.endsWith(".$it") }) return true
-        return BigList.contains(this, name)
-    }
+    private fun isBlocked(name: String): Boolean = SiteRules.isBlocked(this, name)
 
     private fun handlePacket(p: ByteArray, out: FileOutputStream) {
         try {
