@@ -26,7 +26,15 @@ object Guard {
         if (LockStore.anySiteLocked(app) && !SiteFilterService.isRunning) {
             Alerts.show(
                 app, 23, "Website filter is off",
-                "Locked websites are not blocked. Open AUCTIFEX Bet Blocker and turn the website filter on."
+                "Locked websites are not blocked. Open AUCTIFEX Bet Blocker and turn the website filter on.",
+                minGapMs = 10L * 60 * 1000
+            )
+        }
+        if (LockStore.anySiteLocked(app) && VpnGuard.privateDnsStrict(app)) {
+            Alerts.show(
+                app, 25, "Private DNS lets websites through",
+                "Private DNS is set to a custom provider in your phone settings, so locked websites can still open. Set Private DNS to Off or Automatic.",
+                minGapMs = 60L * 60 * 1000
             )
         }
     }

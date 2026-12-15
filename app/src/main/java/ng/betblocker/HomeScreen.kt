@@ -152,6 +152,13 @@ fun HomeScreen(padding: PaddingValues) {
                             "Locked websites are not blocked yet. Open Blocked sites and turn it on."
                         else ""
                     )
+                    if (siteLocked) {
+                        StatusRow(
+                            "Always-on VPN",
+                            VpnGuard.alwaysOn(context),
+                            if (VpnGuard.alwaysOn(context)) "" else "Not detected. Switch it on in Blocked sites so the filter survives restarts."
+                        )
+                    }
                     if (master) {
                         Text(
                             "Master lock: ${timeLeft(LockStore.masterRemainingMs(context))}",

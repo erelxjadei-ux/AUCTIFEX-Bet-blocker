@@ -74,15 +74,36 @@ class SiteFilterService : VpnService() {
         return START_STICKY
     }
 
+    // Another VPN took over, or the connection was removed.
     override fun onRevoke() {
         stopFilter()
+        warnIfLocked()
         stopSelf()
         super.onRevoke()
     }
 
     override fun onDestroy() {
         stopFilter()
+        warnIfLocked()
         super.onDestroy()
+    }
+
+    // While websites are locked: try to come straight back, and tell the person if that fails.
+    private fun warnIfLocked() {
+        try {
+            if (!LockStore.anySiteLocked(this)) return
+            val app = applicationContext
+            if (android.net.VpnService.prepare(app) == null) {
+                start(app)
+            } else {
+                Alerts.show(
+                    app, 24, "Website filter was switched off",
+                    "Another VPN replaced it or it was removed. Open AUCTIFEX Bet Blocker and turn the website filter on again.",
+                    minGapMs = 5L * 60 * 1000
+                )
+            }
+        } catch (e: Exception) {
+        }
     }
 
     private fun startFilter() {
@@ -137,6 +158,12 @@ class SiteFilterService : VpnService() {
 
     private val seen: MutableSet<String> = java.util.Collections.synchronizedSet(HashSet<String>())
 
+    private val DOH_HOSTS = listOf(
+        "use-application-dns.net", "dns.google", "cloudflare-dns.com", "dns.quad9.net",
+        "doh.opendns.com", "dns.nextdns.io", "doh.dns.sb", "dns.adguard.com",
+        "doh.cleanbrowsing.org", "doh.mullvad.net"
+    )
+
     private val BET_WORDS = listOf("betting", "casino", "sportsbook", "gambling", "bookmaker", "sportybet", "bet9ja", "1xbet")
     private val SAFE_HOSTS = listOf(
         "wikipedia.org", "github.com", "github.io", "google.com", "youtube.com",
@@ -152,6 +179,9 @@ class SiteFilterService : VpnService() {
             bigLocked = LockStore.isLocked(this, LockStore.siteId(BigList.NAME))
             cachedAt = t
         }
+        val anyLock = cached.isNotEmpty() || bigLocked
+        // Stops browsers from switching to their own encrypted DNS, which would skip this filter.
+        if (anyLock && DOH_HOSTS.any { name == it || name.endsWith(".$it") }) return true
         if (cached.any { name == it || name.endsWith(".$it") }) return true
         if (!bigLocked) return false
         // Websites ending in these are betting sites by definition.

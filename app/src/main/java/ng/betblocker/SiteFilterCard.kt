@@ -159,20 +159,39 @@ fun SiteFilterCard() {
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    "Tip: to keep the filter after a restart, open VPN settings and switch on Always-on VPN for AUCTIFEX Bet Blocker. Do this while the filter is OFF, because the Settings guard keeps VPN settings closed once it is running.",
+                    "Tip: to keep the filter after a restart, open VPN settings and switch on Always-on VPN for AUCTIFEX Bet Blocker. Once websites are locked, VPN settings are closed except for a short window with the button below.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = soft
                 )
                 Spacer(Modifier.height(8.dp))
+                Text(
+                    if (VpnGuard.lockdown(context)) "Always-on VPN with Block connections without VPN: ON. This is the strongest setting."
+                    else if (VpnGuard.alwaysOn(context)) "Always-on VPN: ON. The filter comes back by itself after a restart. For the strongest setting also switch on Block connections without VPN."
+                    else "Always-on VPN: not detected. Switch it on so the filter survives restarts. Some phones hide this check, so it can show not detected even when it is on.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = soft
+                )
+                Spacer(Modifier.height(4.dp))
                 OutlinedButton(onClick = {
-                    try {
-                        context.startActivity(
-                            Intent(Settings.ACTION_VPN_SETTINGS)
-                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        )
-                    } catch (e: Exception) {
+                    if (!VpnGuard.openWindow(context)) {
+                        testResult = "VPN settings are closed while websites are locked. " +
+                            if (VpnGuard.alwaysOn(context)) "Always-on VPN is already on."
+                            else "You have used your windows for this lock."
+                    } else {
+                        try {
+                            context.startActivity(
+                                Intent(Settings.ACTION_VPN_SETTINGS)
+                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            )
+                        } catch (e: Exception) {
+                        }
                     }
-                }) { Text("Open VPN settings") }
+                }) { Text("Open VPN settings (Always-on)") }
+                Text(
+                    "While websites are locked this opens for 3 minutes, at most twice. Use it only to switch on Always-on VPN.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = soft
+                )
             }
         }
     }

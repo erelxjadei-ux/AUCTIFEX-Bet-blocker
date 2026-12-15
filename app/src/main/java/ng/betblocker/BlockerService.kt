@@ -39,7 +39,7 @@ class BlockerService : AccessibilityService() {
         }
 
     private fun isSystemScreen(pkg: String): Boolean =
-        pkg.contains("settings") || pkg.contains("permissioncontroller")
+        pkg.contains("settings") || pkg.contains("permissioncontroller") || pkg.contains("vpndialogs")
 
     private fun collectText(node: AccessibilityNodeInfo?, sb: StringBuilder, depth: Int) {
         if (node == null || depth > 30) return
@@ -61,7 +61,7 @@ class BlockerService : AccessibilityService() {
         val text = sb.toString().lowercase()
         if (!text.contains("auctifex")) return
         // Lets you open VPN settings while the website filter is off.
-        if (text.contains("vpn") && !SiteFilterService.isRunning) return
+        if (text.contains("vpn") && (!SiteFilterService.isRunning || VpnGuard.windowOpen(this))) return
         val now = System.currentTimeMillis()
         if (now - lastGuardAt < 1500) return
         lastGuardAt = now
