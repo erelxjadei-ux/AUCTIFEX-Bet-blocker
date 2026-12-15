@@ -137,6 +137,12 @@ class SiteFilterService : VpnService() {
 
     private val seen: MutableSet<String> = java.util.Collections.synchronizedSet(HashSet<String>())
 
+    private val BET_WORDS = listOf("betting", "casino", "sportsbook", "gambling", "bookmaker", "sportybet", "bet9ja", "1xbet")
+    private val SAFE_HOSTS = listOf(
+        "wikipedia.org", "github.com", "github.io", "google.com", "youtube.com",
+        "gov.ng", "gov.uk", "bbc.com", "bbc.co.uk", "gamblealert.org"
+    )
+
     private val BET_TLDS = listOf(".bet", ".casino", ".poker", ".bingo", ".lotto", ".gambling", ".bet.br")
 
     private fun isBlocked(name: String): Boolean {
@@ -150,6 +156,8 @@ class SiteFilterService : VpnService() {
         if (!bigLocked) return false
         // Websites ending in these are betting sites by definition.
         if (BET_TLDS.any { name.endsWith(it) }) return true
+        // Names that contain these words are betting sites, even if no list has them yet.
+        if (BET_WORDS.any { name.contains(it) } && SAFE_HOSTS.none { name == it || name.endsWith(".$it") }) return true
         return BigList.contains(this, name)
     }
 

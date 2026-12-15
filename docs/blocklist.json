@@ -1,5 +1,5 @@
 {
- "version": 3,
+ "version": 4,
  "brands": [
   {
    "name": "SportyBet",
@@ -1758,6 +1758,44 @@
     "realbet.co.zm",
     "realbet.bet",
     "realbet.co.zw"
+   ]
+  },
+  {
+   "name": "Easywin Lotto",
+   "keywords": [
+    "easywinlotto"
+   ],
+   "packages": [],
+   "domains": [
+    "easywin.ng",
+    "easywin.com.ng",
+    "easywin.com",
+    "easywin.co.ke"
+   ]
+  },
+  {
+   "name": "GinjaBet",
+   "keywords": [
+    "ginjabet"
+   ],
+   "packages": [],
+   "domains": [
+    "ginjabet.com",
+    "ginjabet.ng",
+    "ginjabet.co.ke",
+    "ginjabet.co.tz",
+    "ginjabet.co.ug"
+   ]
+  },
+  {
+   "name": "Betting tips and comparison sites",
+   "keywords": [],
+   "packages": [],
+   "domains": [
+    "sportbetting.ng",
+    "oddschecker.com",
+    "betexplorer.com",
+    "bettingexpert.com"
    ]
   }
  ]
