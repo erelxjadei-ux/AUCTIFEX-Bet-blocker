@@ -149,8 +149,6 @@ class SiteFilterService : VpnService() {
 
     private val seen: MutableSet<String> = java.util.Collections.synchronizedSet(HashSet<String>())
 
-    private val seen: MutableSet<String> = java.util.Collections.synchronizedSet(HashSet<String>())
-
     private fun isBlocked(name: String): Boolean = SiteRules.isBlocked(this, name)
 
     private fun handlePacket(p: ByteArray, out: FileOutputStream) {
