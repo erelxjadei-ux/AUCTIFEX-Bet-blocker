@@ -8,6 +8,28 @@ import android.content.Context
 object Guard {
     @Volatile
     private var started = false
+    private var offRounds = 0
+
+    // Tells the person when blocking has stopped while locks are active.
+    private fun checkProtection(app: Context) {
+        if (!LockStore.anyLocked(app)) {
+            offRounds = 0
+            return
+        }
+        if (!BlockerService.connected) offRounds++ else offRounds = 0
+        if (offRounds >= 2) {
+            Alerts.show(
+                app, 22, "App blocking is not running",
+                "Your locks are active but blocking apps has stopped. Open AUCTIFEX Bet Blocker and turn the accessibility service off and on again."
+            )
+        }
+        if (LockStore.anySiteLocked(app) && !SiteFilterService.isRunning) {
+            Alerts.show(
+                app, 23, "Website filter is off",
+                "Locked websites are not blocked. Open AUCTIFEX Bet Blocker and turn the website filter on."
+            )
+        }
+    }
 
     @Synchronized
     fun start(c: Context) {
@@ -22,6 +44,15 @@ object Guard {
                         InternetTime.sync(app)
                     } catch (e: Exception) {
                     }
+                }
+                try {
+                    LockStore.applyMaster(app)
+                    AppScanner.scan(app)
+                } catch (e: Exception) {
+                }
+                try {
+                    checkProtection(app)
+                } catch (e: Exception) {
                 }
                 try {
                     // Keeps trying (any network) until the big list is downloaded and then daily.

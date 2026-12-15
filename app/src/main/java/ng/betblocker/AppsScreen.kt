@@ -25,7 +25,7 @@ import kotlinx.coroutines.withContext
 
 private const val HOUR_MS = 60L * 60 * 1000
 private const val DAY_MS = 24L * HOUR_MS
-private val Soft = Color(0xFFC9B8E8)
+private val Soft = Color(0xFFB4B4BA)
 
 internal fun timeLeft(ms: Long): String {
     val days = ms / DAY_MS
@@ -99,8 +99,8 @@ private fun LockDialog(
         text = {
             Column {
                 Text(
-                    if (extending) "Choose how much time to add. You can add more, never less. Adding time also cancels any waiting exit request."
-                    else "Choose how long to lock. The minimum is 30 days. It can only be lifted by an emergency exit."
+                    if (extending) "Choose how much time to add. You can add more, never less. "
+                    else "Choose how long to lock. The minimum is 30 days. It cannot be lifted early."
                 )
                 Spacer(Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -154,125 +154,6 @@ private fun LockDialog(
 }
 
 @Composable
-private fun ExitDialog(
-    name: String,
-    onDismiss: () -> Unit,
-    onSubmit: (String) -> Unit
-) {
-    var reason by remember { mutableStateOf("") }
-    val count = reason.trim().length
-    val ok = count >= LockStore.MIN_REASON
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Emergency exit: $name") },
-        text = {
-            Column {
-                Text(
-                    "Tell us why you want out. The lock stays fully active for 36 hours, then one more hour before it lifts. You can cancel any time before that."
-                )
-                Spacer(Modifier.height(12.dp))
-                OutlinedTextField(
-                    value = reason,
-                    onValueChange = { reason = it.take(300) },
-                    label = { Text("Your reason") },
-                    minLines = 3,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                Text(
-                    "$count / ${LockStore.MIN_REASON} characters minimum",
-                    fontSize = 12.sp,
-                    color = if (ok) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.secondary
-                )
-            }
-        },
-        confirmButton = {
-            TextButton(enabled = ok, onClick = { onSubmit(reason) }) { Text("Submit") }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
-    )
-}
-
-@Composable
-private fun ExitSection(id: String, tick: Int, onChanged: () -> Unit) {
-    val context = LocalContext.current
-    var showDialog by remember { mutableStateOf(false) }
-    val state = remember(tick, id) { LockStore.exitState(context, id) }
-    val cooldown = remember(tick, id) { LockStore.cooldownRemainingMs(context, id) }
-    val toApproval = remember(tick, id) { LockStore.approvalRemainingMs(context, id) }
-    val toRelease = remember(tick, id) { LockStore.releaseRemainingMs(context, id) }
-    val reason = remember(tick, id) { LockStore.exitReason(context, id) }
-    val lockedDays = remember(tick, id) { LockStore.lockedForMs(context, id) / DAY_MS }
-    val strictLeft = remember(tick, id) {
-        if (LockStore.strictActive(context)) LockStore.strictRemainingMs(context) else 0L
-    }
-
-    Column {
-        when (state) {
-            ExitState.NONE -> {
-                if (strictLeft > 0) {
-                    Text(
-                        "Strict mode is on: emergency exit is disabled (${timeLeft(strictLeft)}).",
-                        fontSize = 12.sp,
-                        color = Soft
-                    )
-                } else if (cooldown > 0) {
-                    Text(
-                        "You can ask for an exit again in ${fmt(cooldown)}.",
-                        fontSize = 12.sp,
-                        color = Soft
-                    )
-                } else {
-                    OutlinedButton(onClick = { showDialog = true }) {
-                        Text("Emergency exit")
-                    }
-                }
-            }
-            else -> {
-                Text(
-                    if (state == ExitState.WAITING)
-                        "Exit requested. Approval in ${fmt(toApproval)}."
-                    else
-                        "Request approved. The lock lifts in ${fmt(toRelease)}.",
-                    color = MaterialTheme.colorScheme.primary,
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                Text(
-                    "You wrote: \"$reason\"",
-                    color = Color.White,
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                Text(
-                    "You've been locked for $lockedDays days so far.",
-                    fontSize = 12.sp,
-                    color = Soft
-                )
-                Spacer(Modifier.height(4.dp))
-                OutlinedButton(onClick = {
-                    LockStore.cancelExit(context, id)
-                    onChanged()
-                }) { Text("Cancel request") }
-            }
-        }
-    }
-
-    if (showDialog) {
-        ExitDialog(
-            name = LockStore.display(id),
-            onDismiss = { showDialog = false },
-            onSubmit = { text ->
-                if (LockStore.requestExit(context, id, text)) {
-                    TrustedPerson.offerAlert(context, LockStore.display(id))
-                }
-                showDialog = false
-                onChanged()
-            }
-        )
-    }
-}
-
-@Composable
 private fun BrandsScreen(padding: PaddingValues, siteMode: Boolean) {
     val context = LocalContext.current
     val pm = context.packageManager
@@ -307,7 +188,11 @@ private fun BrandsScreen(padding: PaddingValues, siteMode: Boolean) {
 
     val result = scan
     val brands = remember(result, siteMode) {
-        val all = Blocklist.brands.filter { siteMode || it.name != BigList.NAME }
+        val all = Blocklist.brands.filter {
+            (siteMode || it.name != BigList.NAME) &&
+                !(siteMode && it.name.startsWith(CustomBlockStore.APP_PREFIX)) &&
+                !(!siteMode && it.name.startsWith(CustomBlockStore.SITE_PREFIX))
+        }
         if (result == null) all
         else all.sortedByDescending { result[it.name].orEmpty().isNotEmpty() }
     }
@@ -325,6 +210,7 @@ private fun BrandsScreen(padding: PaddingValues, siteMode: Boolean) {
                 style = MaterialTheme.typography.bodyMedium
             )
         }
+        item { LockAllButton(siteMode) { tick++ } }
         if (siteMode) {
             item { SiteFilterCard() }
         } else {
@@ -392,10 +278,6 @@ private fun BrandsScreen(padding: PaddingValues, siteMode: Boolean) {
                         fontSize = 12.sp,
                         color = Soft
                     )
-                    if (remaining > 0) {
-                        Spacer(Modifier.height(8.dp))
-                        ExitSection(id, tick) { tick++ }
-                    }
                 }
             }
         }

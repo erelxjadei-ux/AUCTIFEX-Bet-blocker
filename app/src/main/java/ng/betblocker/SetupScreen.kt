@@ -25,7 +25,7 @@ private fun StepTitle(n: Int, title: String, done: Boolean) {
 @Composable
 fun SetupScreen(padding: PaddingValues, onDone: () -> Unit) {
     val context = LocalContext.current
-    val soft = Color(0xFFC9B8E8)
+    val soft = Color(0xFFB4B4BA)
     var tick by remember { mutableStateOf(0) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -36,7 +36,7 @@ fun SetupScreen(padding: PaddingValues, onDone: () -> Unit) {
     val notifOn = remember(tick) {
         NotificationManagerCompat.from(context).areNotificationsEnabled()
     }
-    val blockingOn = remember(tick) { isBlockerOn(context) }
+    val blockingOn = remember(tick) { isBlockerRunning(context) }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(padding),
@@ -45,7 +45,7 @@ fun SetupScreen(padding: PaddingValues, onDone: () -> Unit) {
     ) {
         item {
             Text(
-                "Set up in 4 short steps",
+                "Set up in 6 short steps",
                 color = MaterialTheme.colorScheme.secondary,
                 style = MaterialTheme.typography.headlineSmall
             )
@@ -63,7 +63,7 @@ fun SetupScreen(padding: PaddingValues, onDone: () -> Unit) {
                 Column(Modifier.padding(16.dp)) {
                     StepTitle(1, "Notifications", notifOn)
                     Text(
-                        "Lets the app tell you when an exit request is approved.",
+                        "Lets the app warn you if protection stops, and tell you when a new betting app is found.",
                         color = soft,
                         style = MaterialTheme.typography.bodyMedium
                     )
@@ -98,7 +98,7 @@ fun SetupScreen(padding: PaddingValues, onDone: () -> Unit) {
         item {
             StepTitle(3, "Uninstall protection", AdminHelper.isActive(context))
             Text(
-                "This switches on when you make your first lock. It stops the app being removed while a lock is active.",
+                "This switches on when you press Protect me now or make your first lock. It stops the app being removed while a lock is active.",
                 color = soft,
                 style = MaterialTheme.typography.bodyMedium
             )
@@ -114,8 +114,35 @@ fun SetupScreen(padding: PaddingValues, onDone: () -> Unit) {
             )
             Spacer(Modifier.height(8.dp))
             SiteFilterCard()
+        }
+        item {
+            StepTitle(5, "Keep it running", false)
+            Text(
+                "Tecno, Infinix and itel phones close background apps to save battery. Open the app's settings below, then: Battery, choose No restrictions (or Unrestricted). In Phone Master or Settings, Auto-start, allow AUCTIFEX Bet Blocker. In the recent apps screen, pull the app card down or tap its lock icon so it is not cleared.",
+                color = soft,
+                style = MaterialTheme.typography.bodyMedium
+            )
             Spacer(Modifier.height(8.dp))
-            DnsNote()
+            OutlinedButton(onClick = {
+                try {
+                    context.startActivity(
+                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                            .setData(android.net.Uri.parse("package:" + context.packageName))
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    )
+                } catch (e: Exception) {
+                }
+            }) { Text("Open app settings") }
+        }
+        item {
+            StepTitle(6, "Protect me now", LockStore.masterActive(context))
+            Text(
+                "Scans this phone and locks every betting app and website for at least 30 days. New betting apps are locked as they appear.",
+                color = soft,
+                style = MaterialTheme.typography.bodyMedium
+            )
+            Spacer(Modifier.height(8.dp))
+            ProtectCard()
         }
         item {
             Button(
@@ -124,7 +151,7 @@ fun SetupScreen(padding: PaddingValues, onDone: () -> Unit) {
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primary
                 )
-            ) { Text("Done. Take me to the app", color = Color.White) }
+            ) { Text("Done. Take me to the app", color = Color.Black) }
         }
     }
 }

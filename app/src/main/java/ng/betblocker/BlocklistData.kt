@@ -70,7 +70,24 @@ object Blocklist {
     )
 
     @Volatile
+    private var remoteMerged: List<Brand> = bundled
+
+    @Volatile
+    private var custom: List<Brand> = emptyList()
+
+    @Volatile
     private var merged: List<Brand> = bundled
+
+    // Websites and apps added by the person themselves (see CustomBlockStore).
+    fun setCustom(list: List<Brand>) {
+        custom = list
+        rebuild()
+    }
+
+    private fun rebuild() {
+        val names = remoteMerged.map { it.name.lowercase() }.toSet()
+        merged = remoteMerged + custom.filter { it.name.lowercase() !in names }
+    }
 
     val brands: List<Brand>
         get() = merged
@@ -91,6 +108,7 @@ object Blocklist {
                     (old.domains + r.domains).distinct()
                 )
         }
-        merged = byName.values.toList()
+        remoteMerged = byName.values.toList()
+        rebuild()
     }
 }

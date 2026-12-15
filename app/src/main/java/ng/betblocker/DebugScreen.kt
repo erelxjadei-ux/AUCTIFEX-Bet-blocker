@@ -37,7 +37,7 @@ fun DebugScreen(padding: PaddingValues) {
         item {
             Text(
                 "Open any app, then come back here. Its package name appears below. Tap a row to copy it. Blocking must be ON for this list to fill.",
-                color = Color(0xFFC9B8E8),
+                color = Color(0xFFB4B4BA),
                 style = MaterialTheme.typography.bodyMedium
             )
         }
@@ -68,7 +68,7 @@ fun DebugScreen(padding: PaddingValues) {
                         style = MaterialTheme.typography.titleMedium,
                         color = Color.White
                     )
-                    Text(pkg, fontSize = 12.sp, color = Color(0xFFC9B8E8))
+                    Text(pkg, fontSize = 12.sp, color = Color(0xFFB4B4BA))
                 }
             }
         }

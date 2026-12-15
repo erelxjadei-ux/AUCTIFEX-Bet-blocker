@@ -7,6 +7,7 @@ class App : Application() {
         super.onCreate()
         Cloud.start(this)
         RemoteList.loadSaved(this)
+        CustomBlockStore.load(this)
         Guard.start(this)
     }
 }

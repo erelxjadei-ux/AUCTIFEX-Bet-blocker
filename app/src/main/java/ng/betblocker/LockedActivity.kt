@@ -47,7 +47,7 @@ class LockedActivity : ComponentActivity() {
                 )
                 Spacer(Modifier.height(16.dp))
                 Text(
-                    "You chose this lock to protect yourself. Stay strong.",
+                    "This lock cannot be lifted. You chose it to protect yourself. Stay strong.",
                     color = Color(0xFFB4B4BA),
                     fontSize = 16.sp,
                     textAlign = TextAlign.Center
@@ -59,14 +59,6 @@ class LockedActivity : ComponentActivity() {
                         containerColor = Color(0xFFF2F2F5)
                     )
                 ) { Text("Go to home screen", color = Color.Black) }
-                Spacer(Modifier.height(12.dp))
-                TextButton(onClick = {
-                    startActivity(
-                        Intent(this@LockedActivity, ReportActivity::class.java)
-                            .putExtra("kind", "wrong_block")
-                            .putExtra("name", brand)
-                    )
-                }) { Text("Report wrong block", color = Color(0xFFB4B4BA)) } 
             }
         }
     }

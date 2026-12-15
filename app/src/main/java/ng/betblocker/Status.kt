@@ -20,6 +20,9 @@ fun isBlockerOn(context: Context): Boolean {
     return enabled.split(":").any { ComponentName.unflattenFromString(it) == mine }
 }
 
+// True only when the switch is on in phone settings AND Android has connected the service.
+fun isBlockerRunning(context: Context): Boolean = isBlockerOn(context) && BlockerService.connected
+
 @Composable
 fun StatusRow(label: String, on: Boolean, detail: String = "") {
     Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
@@ -42,7 +45,7 @@ fun StatusRow(label: String, on: Boolean, detail: String = "") {
         if (detail.isNotEmpty()) {
             Text(
                 detail,
-                color = Color(0xFFC9B8E8),
+                color = Color(0xFFB4B4BA),
                 style = MaterialTheme.typography.bodyMedium
             )
         }

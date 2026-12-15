@@ -84,6 +84,7 @@ private enum class Tab(val label: String, val icon: String) {
 private fun menuFor(dev: Boolean): List<String> = buildList {
     add("Progress")
     add("Duration")
+    add("Recent websites")
     add("Setup guide")
     add("Help")
     add("Report an app")
@@ -114,6 +115,7 @@ private fun AuctifexApp() {
     LaunchedEffect(Unit) {
         while (true) {
             SiteFilterService.ensureRunning(context)
+            LockStore.applyMaster(context)
             delay(5000)
         }
     }
@@ -129,9 +131,9 @@ private fun AuctifexApp() {
     }
 
     val colors = darkColorScheme(
-        primary = Color(0xFF7A7A84),
+        primary = Color(0xFFF2F2F5),
         secondary = Color(0xFF7A7A84),
-        onPrimary = Color.White,
+        onPrimary = Color.Black,
         onSecondary = Color.White,
         background = DeepPurple,
         surface = PanelPurple,
@@ -236,6 +238,7 @@ private fun AuctifexApp() {
                 when (p) {
                     "Progress" -> ProgressScreen(padding)
                     "Duration" -> DurationScreen(padding)
+                    "Recent websites" -> RecentSitesScreen(padding)
                     "Debug" -> DebugScreen(padding)
                     "Help" -> HelpScreen(padding)
                     "Setup guide" -> SetupScreen(padding) {

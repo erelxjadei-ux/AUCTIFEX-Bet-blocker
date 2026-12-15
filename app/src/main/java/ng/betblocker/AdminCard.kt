@@ -61,7 +61,7 @@ fun AdminCard() {
                     else -> "It switches on when you lock a brand."
                 },
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color(0xFFC9B8E8)
+                color = Color(0xFFB4B4BA)
             )
             if (!active && locked) {
                 Spacer(Modifier.height(8.dp))
@@ -92,7 +92,7 @@ fun AdminCard() {
                 Text(
                     "If Turn on does nothing, tap the second button, open Device admin apps, and switch on AUCTIFEX Bet Blocker.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = Color(0xFFC9B8E8)
+                    color = Color(0xFFB4B4BA)
                 )
             }
         }

@@ -135,6 +135,8 @@ class SiteFilterService : VpnService() {
         }
     }
 
+    private val seen: MutableSet<String> = java.util.Collections.synchronizedSet(HashSet<String>())
+
     private val BET_TLDS = listOf(".bet", ".casino", ".poker", ".bingo", ".lotto", ".gambling", ".bet.br")
 
     private fun isBlocked(name: String): Boolean {
@@ -166,6 +168,10 @@ class SiteFilterService : VpnService() {
             if (end <= start) return
             val dns = p.copyOfRange(start, end)
             val q = parseQuery(dns)
+            if (q != null && seen.add(q.first)) {
+                if (seen.size > 500) seen.clear()
+                DomainHistory.record(this, q.first)
+            }
             val reply: ByteArray? =
                 if (q != null && isBlocked(q.first)) blockedAnswer(dns, q.second)
                 else forward(dns)

@@ -19,7 +19,7 @@ import kotlinx.coroutines.launch
 private fun BlocklistCard() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val soft = Color(0xFFC9B8E8)
+    val soft = Color(0xFFB4B4BA)
     var message by remember { mutableStateOf("") }
     var tick by remember { mutableStateOf(0) }
     val version = remember(tick) { RemoteList.version(context) }
@@ -82,7 +82,7 @@ fun SettingsScreen(
     onFontChange: (Boolean) -> Unit
 ) {
     val context = LocalContext.current
-    val soft = Color(0xFFC9B8E8)
+    val soft = Color(0xFFB4B4BA)
     var tick by remember { mutableStateOf(0) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -93,7 +93,7 @@ fun SettingsScreen(
     val notifOn = remember(tick) {
         NotificationManagerCompat.from(context).areNotificationsEnabled()
     }
-    val blockingOn = remember(tick) { isBlockerOn(context) }
+    val blockingOn = remember(tick) { isBlockerRunning(context) }
     val adminOn = remember(tick) { AdminHelper.isActive(context) }
     val filterOn = remember(tick) { SiteFilterService.isRunning }
     val devPrefs = remember { context.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE) }
@@ -149,8 +149,7 @@ fun SettingsScreen(
         }
         item { BlocklistCard() }
         item { BigListCard() }
-        item { StrictCard() }
-        item { TrustedCard() }
+        item { CustomBlockCard() }
         item {
             Card(
                 modifier = Modifier.fillMaxWidth(),

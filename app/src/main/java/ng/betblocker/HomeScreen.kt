@@ -1,5 +1,7 @@
 package ng.betblocker
 
+import android.content.Intent
+import android.provider.Settings
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.*
@@ -9,11 +11,26 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+@Composable
+private fun Stat(value: String, label: String) {
+    Column(Modifier.padding(vertical = 4.dp)) {
+        Text(
+            value,
+            style = MaterialTheme.typography.headlineSmall,
+            color = MaterialTheme.colorScheme.primary
+        )
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = Color(0xFFB4B4BA))
+    }
+}
 
 @Composable
 fun HomeScreen(padding: PaddingValues) {
     val context = LocalContext.current
-    val soft = Color(0xFFC9B8E8)
+    val soft = Color(0xFFB4B4BA)
     var tick by remember { mutableStateOf(0) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -27,46 +44,72 @@ fun HomeScreen(padding: PaddingValues) {
             .filter { it.second > 0 }
             .sortedBy { it.second }
     }
-    val blockingOn = remember(tick) { isBlockerOn(context) }
+    val enabled = remember(tick) { isBlockerOn(context) }
+    val blockingOn = remember(tick) { isBlockerRunning(context) }
     val adminOn = remember(tick) { AdminHelper.isActive(context) }
     val filterOn = remember(tick) { SiteFilterService.isRunning }
     val siteLocked = remember(tick) { LockStore.anySiteLocked(context) }
+    val master = remember(tick) { LockStore.masterActive(context) }
+    val appBrands = remember(tick) { LockStore.lockedAppBrands(context) }
+    val siteBrands = remember(tick) { LockStore.lockedSiteBrands(context) }
+    val foundApps = remember(tick) { AppScanner.foundCount(context) }
+    val newApps = remember(tick) { AppScanner.newTotal(context) }
+    val lastScan = remember(tick) { AppScanner.lastScan(context) }
+    val bigCount = remember(tick) { BigList.count(context) }
+    val listed = remember(tick) { Blocklist.brands.sumOf { it.domains.size } + bigCount }
+    val allOk = blockingOn && adminOn && (filterOn || !siteLocked)
+    val dateFormat = remember { SimpleDateFormat("d MMM, HH:mm", Locale.getDefault()) }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(padding),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        item { ProtectCard() }
         item {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                )
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
             ) {
                 Column(Modifier.padding(16.dp)) {
                     Text(
-                        "${active.size}",
-                        style = MaterialTheme.typography.displaySmall,
-                        color = MaterialTheme.colorScheme.secondary
-                    )
-                    Text(
-                        if (active.size == 1) "lock active" else "locks active",
+                        when {
+                            active.isEmpty() -> "Not protected yet"
+                            allOk -> "Protected"
+                            else -> "Locks are set, but protection is not fully running"
+                        },
                         style = MaterialTheme.typography.titleMedium,
-                        color = Color.White
+                        color = MaterialTheme.colorScheme.primary
                     )
                     Spacer(Modifier.height(4.dp))
                     if (active.isNotEmpty()) {
                         Text(
-                            "Next to end: ${LockStore.display(active.first().first)}, ${timeLeft(active.first().second)}",
+                            "${active.size} lock" + (if (active.size == 1) "" else "s") +
+                                " active. Next to end: ${LockStore.display(active.first().first)}, ${timeLeft(active.first().second)}",
                             style = MaterialTheme.typography.bodyMedium,
                             color = soft
                         )
                     } else {
                         Text(
-                            "Nothing is locked yet. Open the Apps or Blocked sites tab to lock a brand.",
+                            "Press Protect me now above, or lock single brands in the Apps and Blocked sites tabs.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = soft
+                        )
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                        Stat("$foundApps", "betting apps on this phone")
+                        Stat("$appBrands", "app brands locked")
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                        Stat("$siteBrands", "website brands locked")
+                        Stat("$listed", "websites listed")
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                        Stat("$newApps", "new apps found since install")
+                        Stat(
+                            if (lastScan == 0L) "-" else dateFormat.format(Date(lastScan)),
+                            "last scan"
                         )
                     }
                 }
@@ -75,9 +118,7 @@ fun HomeScreen(padding: PaddingValues) {
         item {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                )
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
             ) {
                 Column(Modifier.padding(16.dp)) {
                     Text(
@@ -85,7 +126,24 @@ fun HomeScreen(padding: PaddingValues) {
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.primary
                     )
-                    StatusRow("Blocking apps", blockingOn)
+                    StatusRow(
+                        "Blocking apps",
+                        blockingOn,
+                        if (enabled && !blockingOn)
+                            "Switched on, but Android is not running it. In phone Settings, Accessibility, turn AUCTIFEX Bet Blocker off and on again."
+                        else ""
+                    )
+                    if (enabled && !blockingOn) {
+                        OutlinedButton(onClick = {
+                            try {
+                                context.startActivity(
+                                    Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                )
+                            } catch (e: Exception) {
+                            }
+                        }) { Text("Open accessibility settings") }
+                    }
                     StatusRow("Uninstall protection", adminOn)
                     StatusRow(
                         "Website filter",
@@ -94,6 +152,13 @@ fun HomeScreen(padding: PaddingValues) {
                             "Locked websites are not blocked yet. Open Blocked sites and turn it on."
                         else ""
                     )
+                    if (master) {
+                        Text(
+                            "Master lock: ${timeLeft(LockStore.masterRemainingMs(context))}",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = soft
+                        )
+                    }
                 }
             }
         }

@@ -31,7 +31,7 @@ private fun privateDnsMode(c: Context): String =
 fun SiteFilterCard() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val soft = Color(0xFFC9B8E8)
+    val soft = Color(0xFFB4B4BA)
     var running by remember { mutableStateOf(SiteFilterService.isRunning) }
     var siteLocked by remember { mutableStateOf(LockStore.anySiteLocked(context)) }
     var privateDns by remember { mutableStateOf(privateDnsMode(context)) }

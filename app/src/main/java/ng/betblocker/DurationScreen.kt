@@ -18,7 +18,7 @@ import java.util.Locale
 @Composable
 fun DurationScreen(padding: PaddingValues) {
     val context = LocalContext.current
-    val soft = Color(0xFFC9B8E8)
+    val soft = Color(0xFFB4B4BA)
     var tick by remember { mutableStateOf(0) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -58,7 +58,6 @@ fun DurationScreen(padding: PaddingValues) {
         items(rows, key = { it.first }) { row ->
             val id = row.first
             val remaining = row.second
-            val state = LockStore.exitState(context, id)
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(
@@ -81,19 +80,6 @@ fun DurationScreen(padding: PaddingValues) {
                         fontSize = 12.sp,
                         color = soft
                     )
-                    when (state) {
-                        ExitState.WAITING -> Text(
-                            "Exit requested. Approval in ${fmt(LockStore.approvalRemainingMs(context, id))}.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        ExitState.APPROVED -> Text(
-                            "Exit approved. The lock lifts in ${fmt(LockStore.releaseRemainingMs(context, id))}.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        ExitState.NONE -> {}
-                    }
                 }
             }
         }

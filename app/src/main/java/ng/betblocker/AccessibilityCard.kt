@@ -26,11 +26,13 @@ private fun isServiceOn(context: Context): Boolean {
 fun AccessibilityCard() {
     val context = LocalContext.current
     var on by remember { mutableStateOf(isServiceOn(context)) }
+    var running by remember { mutableStateOf(BlockerService.connected) }
 
     LaunchedEffect(Unit) {
         while (true) {
             delay(1000)
             on = isServiceOn(context)
+            running = BlockerService.connected
         }
     }
 
@@ -42,19 +44,20 @@ fun AccessibilityCard() {
     ) {
         Column(Modifier.padding(16.dp)) {
             Text(
-                if (on) "Blocking is ON" else "Blocking is OFF",
+                if (on && running) "Blocking is ON" else if (on) "Switched on but NOT running" else "Blocking is OFF",
                 style = MaterialTheme.typography.titleMedium,
-                color = if (on) MaterialTheme.colorScheme.primary
+                color = if (on && running) MaterialTheme.colorScheme.primary
                 else MaterialTheme.colorScheme.secondary
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                if (on) "Locked apps will be closed when opened."
+                if (on && running) "Locked apps will be closed when opened."
+                else if (on) "Android has not started it. Turn the switch off and on again in Accessibility settings."
                 else "Turn on the AUCTIFEX Bet Blocker accessibility service so locks can work.",
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color(0xFFC9B8E8)
+                color = Color(0xFFB4B4BA)
             )
-            if (!on) {
+            if (!on || !running) {
                 Spacer(Modifier.height(8.dp))
                 Button(
                     onClick = {

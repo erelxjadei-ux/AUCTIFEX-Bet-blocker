@@ -4,53 +4,112 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AUCTIFEX Bet Blocker</title>
-<meta name="description" content="A free Android app that blocks betting apps and websites for people quitting gambling.">
+<meta name="description" content="A free Android app that blocks betting apps and websites for people quitting gambling. One tap locks everything.">
+<meta name="theme-color" content="#000000">
 <style>
-  :root { --bg:#14002e; --panel:#220b45; --blue:#00b7ff; --pink:#ff2bd6; --text:#f2eaff; --soft:#c9b8e8; }
+  :root { --bg:#000000; --panel:#151517; --line:#2a2a2f; --silver:#c9c9cf; --bright:#f2f2f5; --text:#f2f2f5; --soft:#b4b4ba; --dim:#7a7a84; }
   * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.55 system-ui, sans-serif; }
-  main { max-width:720px; margin:0 auto; padding:24px 16px 56px; }
-  h1 { color:var(--blue); font-size:30px; margin:8px 0; }
-  h2 { color:var(--pink); margin:32px 0 8px; }
+  html { scroll-behavior: smooth; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:24px 16px 64px; }
+  header { text-align:center; padding:28px 0 8px; }
+  .logo { font-size:13px; letter-spacing:.35em; color:var(--dim); margin:0; }
+  h1 { color:var(--bright); font-size:34px; margin:6px 0 10px; letter-spacing:.04em; background:linear-gradient(180deg,#fff,#9a9aa3); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  h2 { color:var(--bright); margin:40px 0 10px; font-size:22px; border-bottom:1px solid var(--line); padding-bottom:8px; }
+  h3 { color:var(--silver); margin:0 0 6px; font-size:17px; }
   p { margin:8px 0; color:var(--soft); }
-  .btn { display:inline-block; background:var(--pink); color:#fff; text-decoration:none; font-weight:700; padding:14px 22px; border-radius:12px; margin:16px 0 4px; }
-  .card { background:var(--panel); border-radius:14px; padding:14px 16px; margin:12px 0; }
-  .card b { color:var(--text); }
-  img { max-width:100%; border-radius:10px; margin-top:10px; display:block; }
-  a { color:var(--blue); }
-  small { color:var(--soft); }
+  .lead { font-size:18px; text-align:center; max-width:560px; margin:8px auto; }
+  .cta { text-align:center; }
+  .btn { display:inline-block; background:linear-gradient(180deg,#f7f7fa,#b9b9c0); color:#000; text-decoration:none; font-weight:700; padding:15px 28px; border-radius:12px; margin:18px 0 6px; }
+  .btn.alt { background:transparent; color:var(--bright); border:1px solid var(--dim); padding:11px 20px; font-weight:600; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin:12px 0; }
+  .card b { color:var(--bright); }
+  .steps { counter-reset: s; list-style:none; padding:0; margin:0; }
+  .steps > li { counter-increment: s; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 16px 14px 56px; margin:12px 0; position:relative; }
+  .steps > li::before { content: counter(s); position:absolute; left:14px; top:14px; width:30px; height:30px; border-radius:50%; background:var(--silver); color:#000; font-weight:700; display:flex; align-items:center; justify-content:center; }
+  .steps ul { margin:6px 0 0; padding-left:18px; color:var(--soft); }
+  .note { border-left:3px solid var(--dim); padding:6px 12px; margin:10px 0; color:var(--soft); background:#0c0c0d; border-radius:0 8px 8px 0; }
+  .grid { display:grid; grid-template-columns:1fr; gap:12px; }
+  @media (min-width:640px) { .grid { grid-template-columns:1fr 1fr; } }
+  details { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:10px 14px; margin:10px 0; }
+  summary { cursor:pointer; color:var(--bright); font-weight:600; }
+  img { max-width:100%; border-radius:10px; margin-top:10px; display:block; border:1px solid var(--line); }
+  a { color:var(--silver); }
+  small { color:var(--dim); }
+  .toc a { display:inline-block; margin:4px 10px 4px 0; }
 </style>
 </head>
 <body>
 <main>
-  <h1>AUCTIFEX Bet Blocker</h1>
-  <p>A free Android app that blocks betting apps and websites on your phone, for people who are quitting gambling. Once you lock a brand, you can't undo it on a bad night.</p>
-  <a class="btn" href="https://github.com/erelxjadei-ux/AUCTIFEX-Bet-blocker/releases/latest/download/BetBlockerNG.apk">Download for Android</a>
-  <p><small>Android 8 or newer. The file is about 10 MB. Not on Google Play yet, so your phone will show a few warnings. Follow the steps below.</small></p>
+  <header>
+    <p class="logo">A U C T I F E X</p>
+    <h1>Bet Blocker</h1>
+    <p class="lead">A free Android app that blocks betting apps and websites on your phone, for people who are quitting gambling. Press one button and everything is locked. A lock cannot be undone on a bad night.</p>
+    <div class="cta">
+      <a class="btn" href="https://github.com/erelxjadei-ux/AUCTIFEX-Bet-blocker/releases/latest/download/BetBlockerNG.apk">Download for Android</a><br>
+      <a class="btn alt" href="#install">How to install (10 minutes)</a>
+      <p><small>Android 8 or newer. Roughly 10 to 15 MB. Not on Google Play yet, so your phone shows a few warnings. The steps below walk you through each one.</small></p>
+    </div>
+  </header>
 
   <h2>What it does</h2>
-  <div class="card"><b>Locks apps and websites.</b> Pick a brand and lock it for at least 30 days. A lock can be extended, never shortened.</div>
-  <div class="card"><b>Slows down second thoughts.</b> The emergency exit makes you write a reason and wait 37 hours, and you can cancel any time.</div>
-  <div class="card"><b>Stays on this phone.</b> No account needed. Your locks and reasons are not sent anywhere.</div>
+  <div class="grid">
+    <div class="card"><h3>Protect me now</h3>The app scans your phone and locks every betting app and website it knows, for at least 30 days. Betting apps you install later are locked too.</div>
+    <div class="card"><h3>Over 400,000 sites</h3>Hundreds of betting brands in Nigeria, Africa and abroad, plus a big public list of betting websites. It updates by itself.</div>
+    <div class="card"><h3>No way out on a bad night</h3>Locks can be extended but never shortened. There is no emergency exit and no switch to turn them off.</div>
+    <div class="card"><h3>Private</h3>No account. Your locks stay on your phone. The website filter runs on the phone and sends nothing to us.</div>
+  </div>
+  <div class="note">Only press Protect me now when you are ready. It is meant to be permanent for the whole lock time. Pick 30 days or more.</div>
 
-  <h2>How to install</h2>
-  <div class="card">
-    <b>1. Download the file.</b> Tap the button above. If your browser asks whether to keep the file, tap Keep or Download anyway.
-  </div>
-  <div class="card">
-    <b>2. Open it and allow installs.</b> If Android says your browser isn't allowed to install apps, tap Settings and switch on Allow from this source, then go back and tap Install.
-  </div>
-  <div class="card">
-    <b>3. If Play Protect warns you.</b> Tap More details, then Install anyway. If it blocks the install, open the Play Store, tap your profile picture, then Play Protect, then the gear icon, and switch off scanning while you install. Switch it back on afterwards.
-    <img src="img/play-protect.png" alt="Play Protect warning screen" onerror="this.style.display='none'">
-  </div>
-  <div class="card">
-    <b>4. Allow restricted settings.</b> Android hides the accessibility switch for apps installed outside the Play Store. Open Settings, Apps, AUCTIFEX Bet Blocker, tap the three dots at the top right, and choose Allow restricted settings.
-    <img src="img/restricted-settings.png" alt="Allow restricted settings menu" onerror="this.style.display='none'">
-  </div>
-  <div class="card">
-    <b>5. Open the app and follow the setup guide.</b> It walks you through the four switches, one at a time.
-  </div>
+  <h2 id="install">Install it step by step</h2>
+  <p class="toc"><small>Jump to:</small> <a href="#a">Download</a> <a href="#b">Install</a> <a href="#c">Set up</a> <a href="#d">Tecno and Infinix</a> <a href="#e">Fix problems</a></p>
+
+  <h3 id="a" style="margin-top:20px">Part 1. Download and install</h3>
+  <ol class="steps">
+    <li><b>Download the file.</b> Tap Download for Android above. If your browser warns that the file may be harmful, tap Download anyway or Keep. This warning shows for every app that is not on Google Play.</li>
+    <li><b>Open the file.</b> Open your Downloads, or tap the notification when the download finishes, then tap BetBlockerNG.apk.</li>
+    <li><b>Allow installs from your browser.</b> If Android says it is blocked, tap Settings, switch on Allow from this source, go back and tap Install.</li>
+    <li><b>If Play Protect warns you.</b> Tap More details, then Install anyway. If it blocks the install completely, open the Play Store, tap your profile picture, Play Protect, the gear icon, and switch off Scan apps with Play Protect. Install the app, then switch it back on.
+      <img src="img/play-protect.png" alt="Play Protect warning screen" onerror="this.style.display='none'"></li>
+    <li><b>Tap Open</b> when the install finishes. Allow notifications when asked.</li>
+  </ol>
+
+  <h3 id="b" style="margin-top:28px">Part 2. Allow restricted settings (do this before the setup guide)</h3>
+  <ol class="steps">
+    <li><b>Open phone Settings, then Apps, then AUCTIFEX Bet Blocker.</b></li>
+    <li><b>Tap the three dots at the top right</b> and choose Allow restricted settings. Confirm with your PIN or fingerprint if asked. Without this, Android keeps the accessibility switch greyed out.
+      <img src="img/restricted-settings.png" alt="Allow restricted settings menu" onerror="this.style.display='none'">
+      <div class="note">If you do not see the three dots, try opening the accessibility switch once first (Part 3, step 2). The three dots then appear.</div></li>
+  </ol>
+
+  <h3 id="c" style="margin-top:28px">Part 3. Follow the setup guide in the app</h3>
+  <p>The app opens its Setup guide the first time. You can open it again from the menu (the three lines at the top right).</p>
+  <ol class="steps">
+    <li><b>Notifications.</b> Tap the button if it shows. The app uses them to warn you if protection stops and when it finds a new betting app.</li>
+    <li><b>Blocking apps.</b> Tap Turn on, find AUCTIFEX Bet Blocker in the list (it may be under Installed apps or Downloaded apps), switch it on and tap Allow. The step shows a tick when it is really running.</li>
+    <li><b>Uninstall protection.</b> This switches on by itself when you press Protect me now. When Android asks, tap Activate this device admin app.</li>
+    <li><b>Website filter.</b> Tap Turn on and tap OK on the Connection request. It is a private connection on your phone only, nothing leaves it. Then switch off Chrome's Use secure DNS (Chrome, three dots, Settings, Privacy and security) and make sure Private DNS in your phone settings is Off or Automatic.</li>
+    <li><b>Keep it running.</b> Open the app's settings from the guide, choose Battery, then No restrictions. Allow Auto-start (see the Tecno section below).</li>
+    <li><b>Protect me now.</b> Tap the button, choose how many days (30 or more), tick that you understand, and confirm. Android may ask once for device admin and the connection. Accept both.</li>
+  </ol>
+  <div class="note"><b>How to know it works.</b> On the Home tab you should see Protected, and Blocking apps, Uninstall protection and Website filter all ON. Try opening a betting app: it should close and show the lock screen.</div>
+
+  <h3 id="d" style="margin-top:28px">Tecno, Infinix and itel phones</h3>
+  <p>These phones close background apps hard to save battery. Do all of these once, or the lock can stop working after a while.</p>
+  <ul>
+    <li>Settings, Apps, AUCTIFEX Bet Blocker, Battery: choose No restrictions or Unrestricted.</li>
+    <li>Phone Master (or Settings, Apps, Auto-start): allow AUCTIFEX Bet Blocker to start itself.</li>
+    <li>Open recent apps and lock the AUCTIFEX Bet Blocker card (pull it down or tap the lock icon) so Clear all does not close it.</li>
+    <li>Do not use Force stop on the app.</li>
+  </ul>
+
+  <h3 id="e" style="margin-top:28px">If something goes wrong</h3>
+  <details><summary>The accessibility switch is greyed out</summary><p>Do Part 2 (Allow restricted settings), then try again.</p></details>
+  <details><summary>A betting app opens although it is locked</summary><p>Open AUCTIFEX Bet Blocker. If Blocking apps says Switched on but NOT running, go to phone Settings, Accessibility, turn AUCTIFEX Bet Blocker off and on again. This can happen after an update or after your phone closes the app. Also check Part 2 and the Tecno section.</p></details>
+  <details><summary>A betting website still opens</summary><p>Check that Website filter is ON on the Home tab. Switch off Chrome's secure DNS, and set Private DNS to Off or Automatic. Close the browser tab fully and try again.</p></details>
+  <details><summary>I get "App not installed" or "conflict with existing app" when updating</summary><p>Always update with the same download button you used the first time. Mixing two different files of the app causes this. If you must switch, you need to remove the app first, which is not possible while a lock is active.</p></details>
+  <details><summary>The app stopped protecting after a restart</summary><p>Open the app once. It also restarts itself after a reboot if Auto-start and No restrictions are set. For websites, you can also switch on Always-on VPN for the app in VPN settings (do this while the filter is off).</p></details>
+  <details><summary>A betting site or app is not blocked</summary><p>Open the menu and tap Report an app, or add it yourself in Settings, My own blocks. Websites you visited are listed under Recent websites with a Block button.</p></details>
 
   <h2>If you are struggling right now</h2>
   <p>You don't have to do this alone. Checked on 10 Dec 2026. Numbers can change.</p>
@@ -60,9 +119,10 @@
     <b>SURPIN:</b> 0800 078 7746 (24-hour support)<br>
     <b>MANI:</b> 0809 111 6264 (free and confidential)
   </div>
+  <p>This app blocks apps and websites on this phone. It does not close your betting accounts. Ask each company's support to self-exclude you, and tell someone you trust.</p>
 
   <h2>Credits and privacy</h2>
-  <p>The optional big betting-site list comes from <a href="https://github.com/hagezi/dns-blocklists">HaGeZi's DNS blocklists</a> (GPL-3.0). The app sends only an anonymous install count and reports you choose to send.</p>
+  <p>The big betting-site list comes from <a href="https://github.com/hagezi/dns-blocklists">HaGeZi's DNS blocklists</a> (GPL-3.0) and the <a href="https://github.com/blocklistproject/Lists">Blocklist Project</a> (Unlicense). The app sends only an anonymous install count and reports you choose to send.</p>
 </main>
 </body>
 </html>

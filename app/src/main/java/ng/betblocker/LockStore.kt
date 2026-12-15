@@ -2,15 +2,11 @@ package ng.betblocker
 
 import android.content.Context
 
-enum class ExitState { NONE, WAITING, APPROVED }
-
+// Locks cannot be lifted early. They can only be extended.
 object LockStore {
     const val HOUR = 60L * 60 * 1000
     const val DAY = 24L * HOUR
-    const val EXIT_WAIT = 36L * HOUR
-    const val EXIT_FINAL = HOUR
-    const val COOLDOWN = 24L * HOUR
-    const val MIN_REASON = 20
+    const val MIN_DAYS = 30L
     private const val SITE_PREFIX = "site:"
 
     private fun prefs(c: Context) =
@@ -18,62 +14,21 @@ object LockStore {
 
     private fun now(c: Context): Long = TrustedClock.now(c)
 
-        fun siteId(brand: String): String = SITE_PREFIX + brand
-
-    // Strict mode: while it is on, emergency exits are disabled. It cannot be switched off early.
-    fun strictUntil(c: Context): Long = prefs(c).getLong("strict_until", 0L)
-
-    fun strictActive(c: Context): Boolean = strictUntil(c) > now(c)
-
-    fun strictRemainingMs(c: Context): Long = maxOf(0L, strictUntil(c) - now(c))
-
-    // Turns strict mode on (minimum 30 days) or adds time to it (minimum 1 hour). Never shortens.
-    // Any waiting exit request is cancelled.
-    fun enableStrict(c: Context, ms: Long): Boolean {
-        val min = if (strictActive(c)) HOUR else 30L * DAY
-        if (ms < min) return false
-        val t = now(c)
-        prefs(c).edit().putLong("strict_until", maxOf(t, strictUntil(c)) + ms).apply()
-        allIds().forEach { id ->
-            if (prefs(c).getLong("exit_start_$id", 0L) != 0L) clearExit(c, id)
-        }
-        return true
-    }
+    fun siteId(brand: String): String = SITE_PREFIX + brand
 
     fun allIds(): List<String> =
         Blocklist.brands.flatMap { listOf(it.name, siteId(it.name)) }
+
+    fun appIds(): List<String> = Blocklist.brands.map { it.name }
+
+    fun siteIds(): List<String> = Blocklist.brands.map { siteId(it.name) }
 
     fun display(id: String): String =
         if (id.startsWith(SITE_PREFIX)) id.removePrefix(SITE_PREFIX) + " (websites)"
         else "$id (apps)"
 
-    private fun clearExit(c: Context, brand: String) {
-        prefs(c).edit()
-            .remove("exit_start_$brand")
-            .remove("exit_reason_$brand")
-            .apply()
-        ExitNotifier.cancel(c, brand)
-    }
-
-    // Finishes an exit request once its time is up, or drops it if the lock ended.
-    private fun settle(c: Context, brand: String) {
-        val p = prefs(c)
-        val exitStart = p.getLong("exit_start_$brand", 0L)
-        if (exitStart == 0L) return
-        val t = now(c)
-        val end = p.getLong("app_$brand", 0L)
-        if (t >= exitStart + EXIT_WAIT + EXIT_FINAL) {
-            p.edit().remove("app_$brand").remove("start_$brand").apply()
-            clearExit(c, brand)
-        } else if (end <= t) {
-            clearExit(c, brand)
-        }
-    }
-
-    fun endTime(c: Context, brand: String): Long {
-        settle(c, brand)
-        return prefs(c).getLong("app_$brand", 0L)
-    }
+    fun endTime(c: Context, brand: String): Long =
+        prefs(c).getLong("app_$brand", 0L)
 
     fun remainingMs(c: Context, brand: String): Long =
         maxOf(0L, endTime(c, brand) - now(c))
@@ -84,10 +39,8 @@ object LockStore {
     fun anyLocked(c: Context): Boolean {
         val t = now(c)
         val p = prefs(c)
-        return allIds().any { id ->
-            if (p.getLong("exit_start_$id", 0L) != 0L) settle(c, id)
-            p.getLong("app_$id", 0L) > t
-        }
+        return allIds().any { id -> p.getLong("app_$id", 0L) > t } ||
+            masterEnd(c) > t
     }
 
     fun anySiteLocked(c: Context): Boolean =
@@ -104,92 +57,74 @@ object LockStore {
     }
 
     // Starts from now, or adds on top of an existing lock. Never shortens.
-    // Adding time also cancels any waiting exit request.
     fun lockForMs(c: Context, brand: String, ms: Long) {
         if (ms <= 0) return
         val t = now(c)
         val end = endTime(c, brand)
-        val p = prefs(c)
-        val e = p.edit()
+        val e = prefs(c).edit()
         if (end <= t) e.putLong("start_$brand", t)
         e.putLong("app_$brand", maxOf(t, end) + ms)
         e.apply()
-        if (p.getLong("exit_start_$brand", 0L) != 0L) clearExit(c, brand)
     }
 
-    fun exitState(c: Context, brand: String): ExitState {
-        settle(c, brand)
-        val s = prefs(c).getLong("exit_start_$brand", 0L)
-        if (s == 0L) return ExitState.NONE
-        return if (now(c) < s + EXIT_WAIT) ExitState.WAITING else ExitState.APPROVED
+    // Makes sure this lock lasts at least until the given time. Never shortens.
+    private fun lockUntil(c: Context, id: String, until: Long, t: Long) {
+        val end = endTime(c, id)
+        if (end >= until) return
+        val e = prefs(c).edit()
+        if (end <= t) e.putLong("start_$id", t)
+        e.putLong("app_$id", until)
+        e.apply()
     }
 
-    fun exitReason(c: Context, brand: String): String =
-        prefs(c).getString("exit_reason_$brand", "") ?: ""
+    // ---- Master lock: "Protect me now" and the Lock All buttons ----
 
-    fun approvalRemainingMs(c: Context, brand: String): Long {
-        val s = prefs(c).getLong("exit_start_$brand", 0L)
-        return if (s == 0L) 0L else maxOf(0L, s + EXIT_WAIT - now(c))
-    }
+    // End of the master lock. Anything new that appears is locked until then.
+    fun masterEnd(c: Context): Long = prefs(c).getLong("master_end", 0L)
 
-    fun releaseRemainingMs(c: Context, brand: String): Long {
-        val s = prefs(c).getLong("exit_start_$brand", 0L)
-        return if (s == 0L) 0L else maxOf(0L, s + EXIT_WAIT + EXIT_FINAL - now(c))
-    }
+    fun masterActive(c: Context): Boolean = masterEnd(c) > now(c)
 
-    fun cooldownRemainingMs(c: Context, brand: String): Long =
-        maxOf(0L, prefs(c).getLong("cooldown_$brand", 0L) - now(c))
+    fun masterRemainingMs(c: Context): Long = maxOf(0L, masterEnd(c) - now(c))
 
-    fun requestExit(c: Context, brand: String, reason: String): Boolean {
-        val r = reason.trim()
-        if (r.length < MIN_REASON) return false
-        if (!isLocked(c, brand)) return false
-        if (exitState(c, brand) != ExitState.NONE) return false
-                if (cooldownRemainingMs(c, brand) > 0) return false
-        if (strictActive(c)) return false
-
+    // Locks every app and website brand for the given time (minimum 30 days, or 1 hour to add).
+    // Returns false when the time is too short.
+    fun protectEverything(c: Context, ms: Long): Boolean {
+        val min = if (masterActive(c)) HOUR else MIN_DAYS * DAY
+        if (ms < min) return false
         val t = now(c)
-        val name = display(brand)
-        prefs(c).edit()
-            .putLong("exit_start_$brand", t)
-            .putString("exit_reason_$brand", r)
-            .apply()
-        addHistory(c, brand, r, t)
-        ExitNotifier.schedule(
-            c, brand, "approved", t + EXIT_WAIT,
-            "Exit request approved",
-            "$name: the lock lifts in 1 hour. You can still cancel."
-        )
-        ExitNotifier.schedule(
-            c, brand, "released", t + EXIT_WAIT + EXIT_FINAL,
-            "$name is unlocked",
-            "Your lock has lifted."
-        )
+        val until = maxOf(t, masterEnd(c)) + ms
+        prefs(c).edit().putLong("master_end", until).apply()
+        applyMaster(c)
         return true
     }
 
-    fun cancelExit(c: Context, brand: String) {
-        if (exitState(c, brand) == ExitState.NONE) return
-        clearExit(c, brand)
-        prefs(c).edit().putLong("cooldown_$brand", now(c) + COOLDOWN).apply()
+    fun lockAllApps(c: Context, ms: Long): Boolean {
+        if (ms < MIN_DAYS * DAY) return false
+        val t = now(c)
+        val until = t + ms
+        appIds().forEach { lockUntil(c, it, until, t) }
+        return true
     }
 
-    private fun addHistory(c: Context, brand: String, reason: String, t: Long) {
-        val clean = reason.replace("\n", " ").replace("\t", " ")
-        val old = prefs(c).getString("history", "") ?: ""
-        val line = "$t\t$brand\t$clean"
-        prefs(c).edit()
-            .putString("history", if (old.isEmpty()) line else line + "\n" + old)
-            .apply()
+    fun lockAllSites(c: Context, ms: Long): Boolean {
+        if (ms < MIN_DAYS * DAY) return false
+        val t = now(c)
+        val until = t + ms
+        siteIds().forEach { lockUntil(c, it, until, t) }
+        return true
     }
 
-    fun history(c: Context): List<Triple<Long, String, String>> =
-        (prefs(c).getString("history", "") ?: "")
-            .split("\n")
-            .filter { it.isNotBlank() }
-            .mapNotNull { line ->
-                val a = line.split("\t")
-                if (a.size >= 3) Triple(a[0].toLongOrNull() ?: 0L, a[1], a.drop(2).joinToString(" "))
-                else null
-            }
+    // Brands added later (new list entries, custom entries) are locked until the master end.
+    // Called by the background guard and when the app opens.
+    fun applyMaster(c: Context) {
+        val until = masterEnd(c)
+        val t = now(c)
+        if (until <= t) return
+        allIds().forEach { lockUntil(c, it, until, t) }
+    }
+
+    // Counts used by the Home dashboard.
+    fun lockedAppBrands(c: Context): Int = appIds().count { isLocked(c, it) }
+
+    fun lockedSiteBrands(c: Context): Int = siteIds().count { isLocked(c, it) }
 }

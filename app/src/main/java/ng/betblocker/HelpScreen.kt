@@ -11,7 +11,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 
-private val Soft = Color(0xFFC9B8E8)
+private val Soft = Color(0xFFB4B4BA)
 
 @Composable
 private fun Section(title: String, body: String) {
@@ -117,25 +117,7 @@ fun HelpScreen(padding: PaddingValues) {
         item {
             Section(
                 "How locks work",
-                "Pick a brand in the Apps or Blocked sites tab and lock it for at least 30 days. A lock can be extended but never shortened. Locking a brand's apps and its websites are separate, with a shortcut to do both."
-            )
-        }
-        item {
-            Section(
-                "Emergency exit",
-                "If you really must unlock, open the lock and tap Emergency exit. Write a reason (at least 20 characters). The lock stays fully active for 36 hours, then one more hour before it lifts. You can cancel any time before that. If you cancel, you must wait 24 hours before asking again."
-            )
-        }
-        item {
-            Section(
-                "Strict mode",
-                "In Settings you can switch on Strict mode for at least 30 days. While it's on, the emergency exit is disabled. It cannot be switched off early, only extended. Only use it if you are sure."
-            )
-        }
-        item {
-            Section(
-                "Trusted person",
-                "In Settings you can save someone you trust. When you ask for an emergency exit, a text to them is ready to send. Your reason is never included. You still have to press send."
+                "Protect me now locks every betting app and website for at least 30 days, and any new betting app or site the app finds later is locked too. You can also lock one brand at a time, or use Lock all apps and Lock all websites. A lock can be extended but can never be shortened or lifted early, so only start one when you are ready."
             )
         }
         item {
@@ -147,7 +129,7 @@ fun HelpScreen(padding: PaddingValues) {
         item {
             Section(
                 "Reporting",
-                "Use Report an app in the ☰ menu to tell us about a betting app or site that isn't blocked. If something was blocked by mistake, use Report wrong block on the locked screen."
+                "Use Report an app in the ☰ menu to tell us about a betting app or site that isn't blocked."
             )
         }
         item {
