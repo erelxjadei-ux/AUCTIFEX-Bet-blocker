@@ -59,8 +59,20 @@ object Cloud {
         val now = System.currentTimeMillis()
         val doPing = now - p.getLong("last_run", 0L) >= SIX_HOURS
         val doNews = now - p.getLong("last_news_check", 0L) >= 30L * 60 * 1000
-        if (!doPing && !doNews) return
+        val doCommunity = now - p.getLong("last_community", 0L) >= 2L * 60 * 60 * 1000
+        if (!doPing && !doNews && !doCommunity) return
         Thread {
+            if (doCommunity) {
+                val list = call(
+                    "GET",
+                    "/rest/v1/confirmed_reports?select=name,package_name,domain&limit=300",
+                    null
+                )
+                if (list != null) {
+                    p.edit().putLong("last_community", now).apply()
+                    CommunityList.save(app, list)
+                }
+            }
             if (doPing) {
                 val body = JSONObject()
                     .put("p_device", deviceId(app))

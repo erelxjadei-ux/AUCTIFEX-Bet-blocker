@@ -8,6 +8,7 @@ class App : Application() {
         Cloud.start(this)
         RemoteList.loadSaved(this)
         CustomBlockStore.load(this)
+        CommunityList.load(this)
         Guard.start(this)
     }
 }

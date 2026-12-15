@@ -78,6 +78,15 @@ object Blocklist {
     @Volatile
     private var merged: List<Brand> = bundled
 
+    @Volatile
+    private var community: List<Brand> = emptyList()
+
+    // Apps and websites reported by at least 3 different phones (see CommunityList).
+    fun setCommunity(list: List<Brand>) {
+        community = list
+        rebuild()
+    }
+
     // Websites and apps added by the person themselves (see CustomBlockStore).
     fun setCustom(list: List<Brand>) {
         custom = list
@@ -86,7 +95,7 @@ object Blocklist {
 
     private fun rebuild() {
         val names = remoteMerged.map { it.name.lowercase() }.toSet()
-        merged = remoteMerged + custom.filter { it.name.lowercase() !in names }
+        merged = remoteMerged + (custom + community).filter { it.name.lowercase() !in names }
     }
 
     val brands: List<Brand>

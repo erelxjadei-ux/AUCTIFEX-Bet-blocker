@@ -129,7 +129,13 @@ fun HelpScreen(padding: PaddingValues) {
         item {
             Section(
                 "Reporting",
-                "Use Report an app in the ☰ menu to tell us about a betting app or site that isn't blocked."
+                "Use Report an app in the ☰ menu to tell us about a betting app or site that isn't blocked. When 3 different phones report the same app or site, it is added to everyone's list automatically. You can also add your own under Settings, My own blocks."
+            )
+        }
+        item {
+            Section(
+                "If you are struggling",
+                "You do not have to do this alone. Gamble Alert: +234 916 295 7989. SURPIN: 0800 078 7746. MANI: 0809 111 6264. Numbers can change, so check them online too. This app blocks apps and websites on this phone only. Ask each betting company to self-exclude you, and tell someone you trust."
             )
         }
         item {

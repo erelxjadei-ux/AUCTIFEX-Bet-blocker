@@ -53,6 +53,14 @@ object CustomBlockStore {
         LockStore.applyMaster(c)
     }
 
+    fun domainAllowed(d: String): Boolean =
+        Regex("^[a-z0-9-]+(\\.[a-z0-9-]+)+$").matches(d) &&
+            NEVER_DOMAINS.none { d == it || d.endsWith(".$it") }
+
+    fun packageAllowed(p: String): Boolean =
+        Regex("^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)+$").matches(p) &&
+            NEVER_PACKAGES.none { p == it || p.startsWith(it) }
+
     fun cleanDomain(input: String): String {
         var d = input.trim().lowercase()
         d = d.removePrefix("https://").removePrefix("http://").removePrefix("www.")
