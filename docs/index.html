@@ -33,7 +33,7 @@
   @media (min-width:640px) { .grid { grid-template-columns:1fr 1fr; } }
   details { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:10px 14px; margin:10px 0; }
   summary { cursor:pointer; color:var(--bright); font-weight:600; }
-  img { max-width:100%; border-radius:10px; margin-top:10px; display:block; border:1px solid var(--line); }
+  img { max-width:320px; width:100%; border-radius:10px; margin-top:10px; display:block; border:1px solid var(--line); }
   a { color:var(--silver); }
   small { color:var(--dim); }
   .toc a { display:inline-block; margin:4px 10px 4px 0; }
@@ -64,37 +64,51 @@
   <h2 id="install">Install it step by step</h2>
   <p class="toc"><small>Jump to:</small> <a href="#a">Download</a> <a href="#b">Install</a> <a href="#c">Set up</a> <a href="#d">Tecno and Infinix</a> <a href="#e">Fix problems</a></p>
 
+  <p><small>The pictures are illustrations of each screen. Your phone may word things a little differently, but the button to tap is highlighted.</small></p>
   <h3 id="a" style="margin-top:20px">Part 1. Download and install</h3>
   <ol class="steps">
-    <li><b>Download the file.</b> Tap Download for Android above. If your browser warns that the file may be harmful, tap Download anyway or Keep. This warning shows for every app that is not on Google Play.</li>
-    <li><b>Open the file.</b> Open your Downloads, or tap the notification when the download finishes, then tap BetBlockerNG.apk.</li>
-    <li><b>Allow installs from your browser.</b> If Android says it is blocked, tap Settings, switch on Allow from this source, go back and tap Install.</li>
+    <li><b>Download the file.</b> Tap Download for Android above. If your browser warns that the file may be harmful, tap Download anyway or Keep. This warning shows for every app that is not on Google Play.
+      <img src="img/step-01-download.png" alt="Download anyway screen" loading="lazy" onerror="this.style.display='none'"></li>
+    <li><b>Open the file.</b> Open your Downloads, or tap the notification when the download finishes, then tap BetBlockerNG.apk.
+      <img src="img/step-02-open-file.png" alt="Downloads list with the APK" loading="lazy" onerror="this.style.display='none'"></li>
+    <li><b>Allow installs from your browser.</b> If Android says it is blocked, tap Settings, switch on Allow from this source, go back and tap Install.
+      <img src="img/step-03-allow-source.png" alt="Allow from this source switch" loading="lazy" onerror="this.style.display='none'"></li>
     <li><b>If Play Protect warns you.</b> Tap More details, then Install anyway. If it blocks the install completely, open the Play Store, tap your profile picture, Play Protect, the gear icon, and switch off Scan apps with Play Protect. Install the app, then switch it back on.
-      <img src="img/play-protect.png" alt="Play Protect warning screen" onerror="this.style.display='none'"></li>
-    <li><b>Tap Open</b> when the install finishes. Allow notifications when asked.</li>
+      <img src="img/step-04-play-protect.png" alt="Play Protect warning screen" onerror="this.style.display='none'"></li>
+    <li><b>Tap Open</b> when the install finishes. Allow notifications when asked.
+      <img src="img/step-05-open-app.png" alt="Open button after install" loading="lazy" onerror="this.style.display='none'"></li>
   </ol>
 
   <h3 id="b" style="margin-top:28px">Part 2. Allow restricted settings (do this before the setup guide)</h3>
   <ol class="steps">
     <li><b>Open phone Settings, then Apps, then AUCTIFEX Bet Blocker.</b></li>
     <li><b>Tap the three dots at the top right</b> and choose Allow restricted settings. Confirm with your PIN or fingerprint if asked. Without this, Android keeps the accessibility switch greyed out.
-      <img src="img/restricted-settings.png" alt="Allow restricted settings menu" onerror="this.style.display='none'">
+      <img src="img/step-06-restricted.png" alt="Allow restricted settings menu" onerror="this.style.display='none'">
       <div class="note">If you do not see the three dots, try opening the accessibility switch once first (Part 3, step 2). The three dots then appear.</div></li>
   </ol>
 
   <h3 id="c" style="margin-top:28px">Part 3. Follow the setup guide in the app</h3>
   <p>The app opens its Setup guide the first time. You can open it again from the menu (the three lines at the top right).</p>
   <ol class="steps">
-    <li><b>Notifications.</b> Tap the button if it shows. The app uses them to warn you if protection stops and when it finds a new betting app.</li>
-    <li><b>Blocking apps.</b> Tap Turn on, find AUCTIFEX Bet Blocker in the list (it may be under Installed apps or Downloaded apps), switch it on and tap Allow. The step shows a tick when it is really running.</li>
-    <li><b>Uninstall protection.</b> This switches on by itself when you press Protect me now. When Android asks, tap Activate this device admin app.</li>
-    <li><b>Website filter.</b> Tap Turn on and tap OK on the Connection request. It is a private connection on your phone only, nothing leaves it. Then open VPN settings from that card (it only opens before you lock, or for 3 minutes, twice, afterwards), tap the gear next to AUCTIFEX Bet Blocker and switch on Always-on VPN, and if you can also Block connections without VPN. This brings the filter back after a restart. Switch off Chrome's Use secure DNS (Chrome, three dots, Settings, Privacy and security) and make sure Private DNS in your phone settings is Off or Automatic.</li>
-    <li><b>Keep it running.</b> Open the app's settings from the guide, choose Battery, then No restrictions. Allow Auto-start (see the Tecno section below).</li>
-    <li><b>Protect me now.</b> Tap the button, choose how many days (30 or more), tick that you understand, and confirm. Android may ask once for device admin and the connection. Accept both.</li>
+    <li><b>Notifications.</b> Tap the button if it shows. The app uses them to warn you if protection stops and when it finds a new betting app.
+      <img src="img/step-07-notifications.png" alt="Allow notifications" loading="lazy" onerror="this.style.display='none'"></li>
+    <li><b>Blocking apps.</b> Tap Turn on, find AUCTIFEX Bet Blocker in the list (it may be under Installed apps or Downloaded apps), switch it on and tap Allow. The step shows a tick when it is really running.
+      <img src="img/step-08-accessibility.png" alt="Accessibility switch" loading="lazy" onerror="this.style.display='none'"></li>
+    <li><b>Uninstall protection.</b> This switches on by itself when you press Protect me now. When Android asks, tap Activate this device admin app.
+      <img src="img/step-09-device-admin.png" alt="Activate device admin" loading="lazy" onerror="this.style.display='none'"></li>
+    <li><b>Website filter.</b> Tap Turn on and tap OK on the Connection request. It is a private connection on your phone only, nothing leaves it. Then open VPN settings from that card (it only opens before you lock, or for 3 minutes, twice, afterwards), tap the gear next to AUCTIFEX Bet Blocker and switch on Always-on VPN, and if you can also Block connections without VPN. This brings the filter back after a restart. Switch off Chrome's Use secure DNS (Chrome, three dots, Settings, Privacy and security) and make sure Private DNS in your phone settings is Off or Automatic.
+      <img src="img/step-10-vpn-request.png" alt="Website filter and Always-on VPN screens" loading="lazy" onerror="this.style.display='none'">
+      <img src="img/step-11-vpn-gear.png" alt="Website filter and Always-on VPN screens" loading="lazy" onerror="this.style.display='none'">
+      <img src="img/step-12-always-on.png" alt="Website filter and Always-on VPN screens" loading="lazy" onerror="this.style.display='none'"></li>
+    <li><b>Keep it running.</b> Open the app's settings from the guide, choose Battery, then No restrictions. Allow Auto-start (see the Tecno section below).
+      <img src="img/step-13-battery.png" alt="Battery set to No restrictions" loading="lazy" onerror="this.style.display='none'"></li>
+    <li><b>Protect me now.</b> Tap the button, choose how many days (30 or more), tick that you understand, and confirm. Android may ask once for device admin and the connection. Accept both.
+      <img src="img/step-14-protect.png" alt="Protect me now dialog" loading="lazy" onerror="this.style.display='none'"></li>
   </ol>
   <div class="note"><b>Other VPN apps.</b> Android allows only one VPN at a time. If you connect another VPN app (Fort VPN, Windscribe, a proxy app and so on), it replaces the website filter. Always-on VPN with Block connections without VPN stops that. Without it, do not open other VPN apps. With the block option on, the phone has no internet whenever the filter is off: open AUCTIFEX Bet Blocker and turn the filter on.</div>
   <div class="note"><b>Order matters.</b> Do the Always-on VPN switch (step 4 above) before you press Protect me now. After you lock, VPN settings only open for 3 minutes, twice, from the button in the app, and close again once Always-on VPN is on.</div>
-  <div class="note"><b>How to know it works.</b> On the Home tab you should see Protected, and Blocking apps, Uninstall protection and Website filter all ON. Try opening a betting app: it should close and show the lock screen.</div>
+  <div class="note"><b>How to know it works.</b> On the Home tab you should see Protected, and Blocking apps, Uninstall protection and Website filter all ON. Try opening a betting app: it should close and show the lock screen.
+      <img src="img/step-15-works.png" alt="Home screen showing Protected" loading="lazy" onerror="this.style.display='none'"></div>
 
   <h3 id="d" style="margin-top:28px">Tecno, Infinix and itel phones</h3>
   <p>These phones close background apps hard to save battery. Do all of these once, or the lock can stop working after a while.</p>
