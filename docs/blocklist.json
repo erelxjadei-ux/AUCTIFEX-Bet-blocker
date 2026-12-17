@@ -1697,7 +1697,6 @@
     "betmgm.com",
     "caesars.com",
     "sportsbook.fanatics.com",
-    "fanatics.com",
     "paddypower.com",
     "skybet.com",
     "williamhill.com",
@@ -1906,8 +1905,7 @@
    "domains": [
     "draftkings.com",
     "sportsbook.draftkings.com",
-    "casino.draftkings.com",
-    "dk.com"
+    "casino.draftkings.com"
    ]
   },
   {
@@ -1927,8 +1925,7 @@
   {
    "name": "BetMGM",
    "keywords": [
-    "betmgm",
-    "mgm"
+    "betmgm"
    ],
    "packages": [
     "com.playmgm.sportsbook",
@@ -1950,7 +1947,6 @@
    ],
    "domains": [
     "caesars.com",
-    "caesars.com/sportsbook",
     "williamhill.com"
    ]
   },
@@ -2025,13 +2021,10 @@
   },
   {
    "name": "Coral",
-   "keywords": [
-    "coral"
-   ],
+   "keywords": [],
    "packages": [],
    "domains": [
-    "coral.co.uk",
-    "coral.com"
+    "coral.co.uk"
    ]
   },
   {
@@ -2141,8 +2134,7 @@
   {
    "name": "Hard Rock Bet",
    "keywords": [
-    "hardrockbet",
-    "hardrock"
+    "hardrockbet"
    ],
    "packages": [
     "com.hardrockdigital.hrd"
@@ -2154,15 +2146,12 @@
   },
   {
    "name": "Fanatics Sportsbook",
-   "keywords": [
-    "fanatics"
-   ],
+   "keywords": [],
    "packages": [
     "com.fanatics.sportsbook"
    ],
    "domains": [
-    "sportsbook.fanatics.com",
-    "fanatics.com"
+    "sportsbook.fanatics.com"
    ]
   },
   {
@@ -2264,9 +2253,7 @@
   },
   {
    "name": "Pinnacle",
-   "keywords": [
-    "pinnacle"
-   ],
+   "keywords": [],
    "packages": [],
    "domains": [
     "pinnacle.com",

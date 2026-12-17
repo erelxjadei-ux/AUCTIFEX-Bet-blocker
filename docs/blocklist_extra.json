@@ -1,1 +1,460 @@
-{"version":6,"brands":[{"name":"DraftKings","keywords":["draftkings"],"packages":["com.draftkings.sportsbook","com.draftkings.casino"],"domains":["draftkings.com","sportsbook.draftkings.com","casino.draftkings.com","dk.com"]},{"name":"FanDuel","keywords":["fanduel"],"packages":["com.fanduel.android.sportsbook","com.fanduel.casino"],"domains":["fanduel.com","sportsbook.fanduel.com"]},{"name":"BetMGM","keywords":["betmgm","mgm"],"packages":["com.playmgm.sportsbook","com.playmgm.casino"],"domains":["betmgm.com","casino.betmgm.com","sports.betmgm.com"]},{"name":"Caesars","keywords":["caesars"],"packages":["com.caesars.sportsbook"],"domains":["caesars.com","caesars.com/sportsbook","williamhill.com"]},{"name":"William Hill","keywords":["williamhill"],"packages":[],"domains":["williamhill.com","williamhill.es","williamhill.it","williamhill.net","williamhill.ng","williamhill.com.ng","williamhill.co.za","williamhill.co.ke"]},{"name":"Ladbrokes","keywords":["ladbrokes"],"packages":[],"domains":["ladbrokes.com","ladbrokes.com.au","ladbrokes.net","ladbrokes.ng","ladbrokes.com.ng","ladbrokes.co.za","ladbrokes.co.ke","ladbrokes.com.gh"]},{"name":"Paddy Power","keywords":["paddypower"],"packages":[],"domains":["paddypower.com","paddypower.it"]},{"name":"Sky Bet","keywords":["skybet"],"packages":[],"domains":["skybet.com","skycasino.com","skyvegas.com","skybingo.com"]},{"name":"Coral","keywords":["coral"],"packages":[],"domains":["coral.co.uk","coral.com"]},{"name":"Unibet","keywords":["unibet"],"packages":[],"domains":["unibet.com","unibet.co.uk","unibet.eu","unibet.net","unibet.ng","unibet.com.ng","unibet.co.za","unibet.co.ke"]},{"name":"bwin","keywords":["bwin"],"packages":[],"domains":["bwin.com","bwin.es","bwin.it","bwin.fr","bwin.be"]},{"name":"888","keywords":["888casino","888sport","888poker"],"packages":[],"domains":["888.com","888sport.com","888casino.com","888poker.com"]},{"name":"Bovada","keywords":["bovada"],"packages":[],"domains":["bovada.lv","bovada.com"]},{"name":"BetOnline","keywords":["betonline"],"packages":[],"domains":["betonline.ag","betonline.com"]},{"name":"SportsBetting.ag","keywords":["sportsbetting"],"packages":[],"domains":["sportsbetting.ag"]},{"name":"MyBookie","keywords":["mybookie"],"packages":[],"domains":["mybookie.ag"]},{"name":"Roobet","keywords":["roobet"],"packages":[],"domains":["roobet.com"]},{"name":"Hard Rock Bet","keywords":["hardrockbet","hardrock"],"packages":["com.hardrockdigital.hrd"],"domains":["hardrock.bet","hardrockbet.com"]},{"name":"Fanatics Sportsbook","keywords":["fanatics"],"packages":["com.fanatics.sportsbook"],"domains":["sportsbook.fanatics.com","fanatics.com"]},{"name":"BetRivers","keywords":["betrivers"],"packages":[],"domains":["betrivers.com"]},{"name":"ESPN BET","keywords":["espnbet"],"packages":[],"domains":["espnbet.com"]},{"name":"PointsBet","keywords":["pointsbet"],"packages":[],"domains":["pointsbet.com","pointsbet.com.au"]},{"name":"PokerStars","keywords":["pokerstars"],"packages":[],"domains":["pokerstars.com","pokerstars.net","pokerstars.eu"]},{"name":"PartyPoker","keywords":["partypoker"],"packages":[],"domains":["partypoker.com"]},{"name":"GGPoker","keywords":["ggpoker"],"packages":[],"domains":["ggpoker.com","gg.bet"]},{"name":"Betclic","keywords":["betclic"],"packages":[],"domains":["betclic.com","betclic.fr","betclic.pt"]},{"name":"Marathonbet","keywords":["marathonbet"],"packages":[],"domains":["marathonbet.com","marathonbet.net","marathonbet.ng","marathonbet.com.ng","marathonbet.co.za","marathonbet.co.ke","marathonbet.com.gh","marathonbet.bet"]},{"name":"Pinnacle","keywords":["pinnacle"],"packages":[],"domains":["pinnacle.com","pinnacle.bet"]},{"name":"SBOBET","keywords":["sbobet"],"packages":[],"domains":["sbobet.com","sbobet.com.ng"]},{"name":"Fun88","keywords":["fun88"],"packages":[],"domains":["fun88.com"]},{"name":"Betfair Exchange","keywords":[],"packages":[],"domains":["betfair.com","betfair.es","betfair.it"]},{"name":"NairaMillion","keywords":["nairamillion"],"packages":[],"domains":["nairamillion.com","nairamillion.net","nairamillion.ng","nairamillion.com.ng","nairamillion.co.za","nairamillion.co.ke","nairamillion.com.gh","nairamillion.bet"]},{"name":"BetBonanza","keywords":["betbonanza"],"packages":[],"domains":["betbonanza.com","betbonanza.net","betbonanza.ng","betbonanza.com.ng","betbonanza.co.za","betbonanza.co.ke","betbonanza.com.gh","betbonanza.bet"]},{"name":"LottoNaija","keywords":["lottonaija"],"packages":[],"domains":["lottonaija.com","lotto.ng","lottonaija.net","lottonaija.ng","lottonaija.com.ng","lottonaija.co.za","lottonaija.co.ke","lottonaija.bet"]},{"name":"PoolBet9ja","keywords":["poolbet"],"packages":[],"domains":["poolbet9ja.com","poolbet9ja.net","poolbet9ja.ng","poolbet9ja.com.ng","poolbet9ja.co.za","poolbet9ja.co.ke","poolbet9ja.com.gh","poolbet9ja.bet"]},{"name":"Bet365 Africa extras","keywords":[],"packages":[],"domains":["bet365.ng","bet365.co.za","bet365.co.ke"]}]}
+{
+ "version": 6,
+ "brands": [
+  {
+   "name": "DraftKings",
+   "keywords": [
+    "draftkings"
+   ],
+   "packages": [
+    "com.draftkings.sportsbook",
+    "com.draftkings.casino"
+   ],
+   "domains": [
+    "draftkings.com",
+    "sportsbook.draftkings.com",
+    "casino.draftkings.com"
+   ]
+  },
+  {
+   "name": "FanDuel",
+   "keywords": [
+    "fanduel"
+   ],
+   "packages": [
+    "com.fanduel.android.sportsbook",
+    "com.fanduel.casino"
+   ],
+   "domains": [
+    "fanduel.com",
+    "sportsbook.fanduel.com"
+   ]
+  },
+  {
+   "name": "BetMGM",
+   "keywords": [
+    "betmgm"
+   ],
+   "packages": [
+    "com.playmgm.sportsbook",
+    "com.playmgm.casino"
+   ],
+   "domains": [
+    "betmgm.com",
+    "casino.betmgm.com",
+    "sports.betmgm.com"
+   ]
+  },
+  {
+   "name": "Caesars",
+   "keywords": [
+    "caesars"
+   ],
+   "packages": [
+    "com.caesars.sportsbook"
+   ],
+   "domains": [
+    "caesars.com",
+    "williamhill.com"
+   ]
+  },
+  {
+   "name": "William Hill",
+   "keywords": [
+    "williamhill"
+   ],
+   "packages": [],
+   "domains": [
+    "williamhill.com",
+    "williamhill.es",
+    "williamhill.it",
+    "williamhill.net",
+    "williamhill.ng",
+    "williamhill.com.ng",
+    "williamhill.co.za",
+    "williamhill.co.ke"
+   ]
+  },
+  {
+   "name": "Ladbrokes",
+   "keywords": [
+    "ladbrokes"
+   ],
+   "packages": [],
+   "domains": [
+    "ladbrokes.com",
+    "ladbrokes.com.au",
+    "ladbrokes.net",
+    "ladbrokes.ng",
+    "ladbrokes.com.ng",
+    "ladbrokes.co.za",
+    "ladbrokes.co.ke",
+    "ladbrokes.com.gh"
+   ]
+  },
+  {
+   "name": "Paddy Power",
+   "keywords": [
+    "paddypower"
+   ],
+   "packages": [],
+   "domains": [
+    "paddypower.com",
+    "paddypower.it"
+   ]
+  },
+  {
+   "name": "Sky Bet",
+   "keywords": [
+    "skybet"
+   ],
+   "packages": [],
+   "domains": [
+    "skybet.com",
+    "skycasino.com",
+    "skyvegas.com",
+    "skybingo.com"
+   ]
+  },
+  {
+   "name": "Coral",
+   "keywords": [],
+   "packages": [],
+   "domains": [
+    "coral.co.uk"
+   ]
+  },
+  {
+   "name": "Unibet",
+   "keywords": [
+    "unibet"
+   ],
+   "packages": [],
+   "domains": [
+    "unibet.com",
+    "unibet.co.uk",
+    "unibet.eu",
+    "unibet.net",
+    "unibet.ng",
+    "unibet.com.ng",
+    "unibet.co.za",
+    "unibet.co.ke"
+   ]
+  },
+  {
+   "name": "bwin",
+   "keywords": [
+    "bwin"
+   ],
+   "packages": [],
+   "domains": [
+    "bwin.com",
+    "bwin.es",
+    "bwin.it",
+    "bwin.fr",
+    "bwin.be"
+   ]
+  },
+  {
+   "name": "888",
+   "keywords": [
+    "888casino",
+    "888sport",
+    "888poker"
+   ],
+   "packages": [],
+   "domains": [
+    "888.com",
+    "888sport.com",
+    "888casino.com",
+    "888poker.com"
+   ]
+  },
+  {
+   "name": "Bovada",
+   "keywords": [
+    "bovada"
+   ],
+   "packages": [],
+   "domains": [
+    "bovada.lv",
+    "bovada.com"
+   ]
+  },
+  {
+   "name": "BetOnline",
+   "keywords": [
+    "betonline"
+   ],
+   "packages": [],
+   "domains": [
+    "betonline.ag",
+    "betonline.com"
+   ]
+  },
+  {
+   "name": "SportsBetting.ag",
+   "keywords": [
+    "sportsbetting"
+   ],
+   "packages": [],
+   "domains": [
+    "sportsbetting.ag"
+   ]
+  },
+  {
+   "name": "MyBookie",
+   "keywords": [
+    "mybookie"
+   ],
+   "packages": [],
+   "domains": [
+    "mybookie.ag"
+   ]
+  },
+  {
+   "name": "Roobet",
+   "keywords": [
+    "roobet"
+   ],
+   "packages": [],
+   "domains": [
+    "roobet.com"
+   ]
+  },
+  {
+   "name": "Hard Rock Bet",
+   "keywords": [
+    "hardrockbet"
+   ],
+   "packages": [
+    "com.hardrockdigital.hrd"
+   ],
+   "domains": [
+    "hardrock.bet",
+    "hardrockbet.com"
+   ]
+  },
+  {
+   "name": "Fanatics Sportsbook",
+   "keywords": [],
+   "packages": [
+    "com.fanatics.sportsbook"
+   ],
+   "domains": [
+    "sportsbook.fanatics.com"
+   ]
+  },
+  {
+   "name": "BetRivers",
+   "keywords": [
+    "betrivers"
+   ],
+   "packages": [],
+   "domains": [
+    "betrivers.com"
+   ]
+  },
+  {
+   "name": "ESPN BET",
+   "keywords": [
+    "espnbet"
+   ],
+   "packages": [],
+   "domains": [
+    "espnbet.com"
+   ]
+  },
+  {
+   "name": "PointsBet",
+   "keywords": [
+    "pointsbet"
+   ],
+   "packages": [],
+   "domains": [
+    "pointsbet.com",
+    "pointsbet.com.au"
+   ]
+  },
+  {
+   "name": "PokerStars",
+   "keywords": [
+    "pokerstars"
+   ],
+   "packages": [],
+   "domains": [
+    "pokerstars.com",
+    "pokerstars.net",
+    "pokerstars.eu"
+   ]
+  },
+  {
+   "name": "PartyPoker",
+   "keywords": [
+    "partypoker"
+   ],
+   "packages": [],
+   "domains": [
+    "partypoker.com"
+   ]
+  },
+  {
+   "name": "GGPoker",
+   "keywords": [
+    "ggpoker"
+   ],
+   "packages": [],
+   "domains": [
+    "ggpoker.com",
+    "gg.bet"
+   ]
+  },
+  {
+   "name": "Betclic",
+   "keywords": [
+    "betclic"
+   ],
+   "packages": [],
+   "domains": [
+    "betclic.com",
+    "betclic.fr",
+    "betclic.pt"
+   ]
+  },
+  {
+   "name": "Marathonbet",
+   "keywords": [
+    "marathonbet"
+   ],
+   "packages": [],
+   "domains": [
+    "marathonbet.com",
+    "marathonbet.net",
+    "marathonbet.ng",
+    "marathonbet.com.ng",
+    "marathonbet.co.za",
+    "marathonbet.co.ke",
+    "marathonbet.com.gh",
+    "marathonbet.bet"
+   ]
+  },
+  {
+   "name": "Pinnacle",
+   "keywords": [],
+   "packages": [],
+   "domains": [
+    "pinnacle.com",
+    "pinnacle.bet"
+   ]
+  },
+  {
+   "name": "SBOBET",
+   "keywords": [
+    "sbobet"
+   ],
+   "packages": [],
+   "domains": [
+    "sbobet.com",
+    "sbobet.com.ng"
+   ]
+  },
+  {
+   "name": "Fun88",
+   "keywords": [
+    "fun88"
+   ],
+   "packages": [],
+   "domains": [
+    "fun88.com"
+   ]
+  },
+  {
+   "name": "Betfair Exchange",
+   "keywords": [],
+   "packages": [],
+   "domains": [
+    "betfair.com",
+    "betfair.es",
+    "betfair.it"
+   ]
+  },
+  {
+   "name": "NairaMillion",
+   "keywords": [
+    "nairamillion"
+   ],
+   "packages": [],
+   "domains": [
+    "nairamillion.com",
+    "nairamillion.net",
+    "nairamillion.ng",
+    "nairamillion.com.ng",
+    "nairamillion.co.za",
+    "nairamillion.co.ke",
+    "nairamillion.com.gh",
+    "nairamillion.bet"
+   ]
+  },
+  {
+   "name": "BetBonanza",
+   "keywords": [
+    "betbonanza"
+   ],
+   "packages": [],
+   "domains": [
+    "betbonanza.com",
+    "betbonanza.net",
+    "betbonanza.ng",
+    "betbonanza.com.ng",
+    "betbonanza.co.za",
+    "betbonanza.co.ke",
+    "betbonanza.com.gh",
+    "betbonanza.bet"
+   ]
+  },
+  {
+   "name": "LottoNaija",
+   "keywords": [
+    "lottonaija"
+   ],
+   "packages": [],
+   "domains": [
+    "lottonaija.com",
+    "lotto.ng",
+    "lottonaija.net",
+    "lottonaija.ng",
+    "lottonaija.com.ng",
+    "lottonaija.co.za",
+    "lottonaija.co.ke",
+    "lottonaija.bet"
+   ]
+  },
+  {
+   "name": "PoolBet9ja",
+   "keywords": [
+    "poolbet"
+   ],
+   "packages": [],
+   "domains": [
+    "poolbet9ja.com",
+    "poolbet9ja.net",
+    "poolbet9ja.ng",
+    "poolbet9ja.com.ng",
+    "poolbet9ja.co.za",
+    "poolbet9ja.co.ke",
+    "poolbet9ja.com.gh",
+    "poolbet9ja.bet"
+   ]
+  },
+  {
+   "name": "Bet365 Africa extras",
+   "keywords": [],
+   "packages": [],
+   "domains": [
+    "bet365.ng",
+    "bet365.co.za",
+    "bet365.co.ke"
+   ]
+  }
+ ]
+}
