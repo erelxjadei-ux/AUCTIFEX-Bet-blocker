@@ -1,5 +1,5 @@
 {
- "version": 4,
+ "version": 5,
  "brands": [
   {
    "name": "SportyBet",
@@ -1317,7 +1317,33 @@
     "starbet.ng",
     "chopbet.ng",
     "naijabet.com",
-    "betfarm.com"
+    "betfarm.com",
+    "goka.ng",
+    "goka.com",
+    "ilot.ng",
+    "fola777.ng",
+    "fola777.com",
+    "bit9ja.ng",
+    "bit9ja.com",
+    "n1bet.ng",
+    "n1bet.com",
+    "gowagr.com",
+    "betonred.com",
+    "betobet.com",
+    "pesabest.com",
+    "21bet.ng",
+    "betato.ng",
+    "betblitz.ng",
+    "euromatch.ng",
+    "mojabet.ng",
+    "score7bet.ng",
+    "tradabets.ng",
+    "batway.ng",
+    "betoba.ng",
+    "alsbets.ng",
+    "betpikr.ng",
+    "klembet.ng",
+    "1960bet.com"
    ]
   },
   {
@@ -1393,7 +1419,10 @@
     "keithho.co.za",
     "lemonadebets.co.za",
     "betsport.co.za",
-    "gobet.co.za"
+    "gobet.co.za",
+    "swiftysports.co.za",
+    "playtsogo.co.za",
+    "bettabets.co.za"
    ]
   },
   {
@@ -1476,7 +1505,8 @@
     "ecobetug.com",
     "admiralbet.ug",
     "foxbetug.com",
-    "betwinner.com.gh"
+    "betwinner.com.gh",
+    "juicebet.co.ke"
    ]
   },
   {
@@ -1571,7 +1601,10 @@
     "mercuryinternational.lr",
     "doxxbet.com",
     "betandyou.com",
-    "spinbetter.com"
+    "spinbetter.com",
+    "sportcash.net",
+    "anbessabet.et",
+    "vamosbets.com"
    ]
   },
   {
@@ -1613,7 +1646,18 @@
     "biggerz.com",
     "cocobet.com",
     "cybet.com",
-    "dustbit.com"
+    "dustbit.com",
+    "gowagr.app",
+    "888starz.bet",
+    "predictit.org",
+    "csgoroll.com",
+    "csgoempire.com",
+    "key-drop.com",
+    "hellcase.com",
+    "datdrop.com",
+    "clash.gg",
+    "skinclub.com",
+    "manifold.markets"
    ]
   },
   {
@@ -1796,6 +1840,58 @@
     "oddschecker.com",
     "betexplorer.com",
     "bettingexpert.com"
+   ]
+  },
+  {
+   "name": "Betting platform providers",
+   "keywords": [],
+   "packages": [],
+   "domains": [
+    "betby.com",
+    "spribegaming.com",
+    "betconstruct.com",
+    "bc-api.com",
+    "softswiss.com",
+    "digitain.com",
+    "galaxsys.co",
+    "smartsoftgaming.com",
+    "altenar.com",
+    "kambi.com",
+    "sbtech.com",
+    "everymatrix.com",
+    "slotegrator.com"
+   ]
+  },
+  {
+   "name": "Live scores and tips (optional)",
+   "keywords": [],
+   "packages": [],
+   "domains": [
+    "flashscore.com",
+    "flashscore.com.ng",
+    "sofascore.com",
+    "livescore.com",
+    "livescore.in",
+    "365scores.com",
+    "fotmob.com",
+    "besoccer.com",
+    "aiscore.com",
+    "oddspedia.com",
+    "oddsportal.com",
+    "soccerway.com",
+    "whoscored.com",
+    "surepredictz.com",
+    "victorspredict.com",
+    "solopredict.com",
+    "betensured.com",
+    "predictz.com",
+    "forebet.com",
+    "statarea.com",
+    "windrawwin.com",
+    "olbg.com",
+    "mightytips.com",
+    "tips.gg",
+    "actionnetwork.com"
    ]
   }
  ]

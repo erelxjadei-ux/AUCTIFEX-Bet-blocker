@@ -19,6 +19,11 @@ object LockStore {
     fun allIds(): List<String> =
         Blocklist.brands.flatMap { listOf(it.name, siteId(it.name)) }
 
+    // Groups that are only locked when the person chooses them (not by Protect me now or Lock all).
+    private val OPTIONAL = setOf("Live scores and tips (optional)")
+
+    private fun lockableBrands() = Blocklist.brands.filter { it.name !in OPTIONAL }
+
     fun appIds(): List<String> = Blocklist.brands.map { it.name }
 
     fun siteIds(): List<String> = Blocklist.brands.map { siteId(it.name) }
@@ -102,7 +107,7 @@ object LockStore {
         if (ms < MIN_DAYS * DAY) return false
         val t = now(c)
         val until = t + ms
-        appIds().forEach { lockUntil(c, it, until, t) }
+        lockableBrands().forEach { lockUntil(c, it.name, until, t) }
         return true
     }
 
@@ -110,7 +115,7 @@ object LockStore {
         if (ms < MIN_DAYS * DAY) return false
         val t = now(c)
         val until = t + ms
-        siteIds().forEach { lockUntil(c, it, until, t) }
+        lockableBrands().forEach { lockUntil(c, siteId(it.name), until, t) }
         return true
     }
 
@@ -120,7 +125,10 @@ object LockStore {
         val until = masterEnd(c)
         val t = now(c)
         if (until <= t) return
-        allIds().forEach { lockUntil(c, it, until, t) }
+        lockableBrands().forEach {
+            lockUntil(c, it.name, until, t)
+            lockUntil(c, siteId(it.name), until, t)
+        }
     }
 
     fun longestSiteRemainingMs(c: Context): Long =

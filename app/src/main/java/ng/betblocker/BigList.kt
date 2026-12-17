@@ -129,6 +129,17 @@ object BigList {
                     p.edit().putLong("checked", now).apply()
                     return@withContext "uptodate"
                 }
+                // Saves mobile data: on mobile data, update at most once a week.
+                // The list that came with the app counts as downloaded on first run.
+                var base = p.getLong("downloaded", 0L)
+                if (base == 0L) {
+                    base = now
+                    p.edit().putLong("downloaded", now).apply()
+                }
+                if (!force && !onWifi(c) && now - base < 7L * 24 * 60 * 60 * 1000) {
+                    p.edit().putLong("checked", now).apply()
+                    return@withContext "later"
+                }
                 conn = URL(BASE + "biglist.bin").openConnection() as HttpURLConnection
                 conn.connectTimeout = 10000
                 conn.readTimeout = 20000
@@ -155,7 +166,7 @@ object BigList {
                 tmp.copyTo(file(c), overwrite = true)
                 tmp.delete()
                 data = null
-                p.edit().putInt("version", v).putLong("checked", now).apply()
+                p.edit().putInt("version", v).putLong("checked", now).putLong("downloaded", now).apply()
                 "updated"
             } catch (e: Exception) {
                 "failed"
