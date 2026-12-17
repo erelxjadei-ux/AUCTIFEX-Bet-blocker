@@ -162,7 +162,7 @@ fun ProtectCard() {
             Button(
                 onClick = {
                     if (!isBlockerOn(context)) {
-                        message = "First turn on Blocking apps (step 2 in the Setup guide), then press this again."
+                        message = "First turn on Blocking apps (the Accessibility page in the Setup guide), then press this again."
                     } else {
                         message = ""
                         show = true

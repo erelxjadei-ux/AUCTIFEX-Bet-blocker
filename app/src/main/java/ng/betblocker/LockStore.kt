@@ -22,7 +22,14 @@ object LockStore {
     // Groups that are only locked when the person chooses them (not by Protect me now or Lock all).
     private val OPTIONAL = setOf("Live scores and tips (optional)")
 
-    private fun lockableBrands() = Blocklist.brands.filter { it.name !in OPTIONAL }
+    fun includeOptional(c: Context): Boolean = prefs(c).getBoolean("include_optional", false)
+
+    fun setIncludeOptional(c: Context, on: Boolean) {
+        prefs(c).edit().putBoolean("include_optional", on).apply()
+    }
+
+    private fun lockableBrands(c: Context) =
+        if (includeOptional(c)) Blocklist.brands else Blocklist.brands.filter { it.name !in OPTIONAL }
 
     fun appIds(): List<String> = Blocklist.brands.map { it.name }
 
@@ -107,7 +114,7 @@ object LockStore {
         if (ms < MIN_DAYS * DAY) return false
         val t = now(c)
         val until = t + ms
-        lockableBrands().forEach { lockUntil(c, it.name, until, t) }
+        lockableBrands(c).forEach { lockUntil(c, it.name, until, t) }
         return true
     }
 
@@ -115,7 +122,7 @@ object LockStore {
         if (ms < MIN_DAYS * DAY) return false
         val t = now(c)
         val until = t + ms
-        lockableBrands().forEach { lockUntil(c, siteId(it.name), until, t) }
+        lockableBrands(c).forEach { lockUntil(c, siteId(it.name), until, t) }
         return true
     }
 
@@ -125,7 +132,7 @@ object LockStore {
         val until = masterEnd(c)
         val t = now(c)
         if (until <= t) return
-        lockableBrands().forEach {
+        lockableBrands(c).forEach {
             lockUntil(c, it.name, until, t)
             lockUntil(c, siteId(it.name), until, t)
         }
