@@ -11,9 +11,12 @@ import java.net.URL
 object RemoteList {
     private const val LIST_URL =
         "https://erelxjadei-ux.github.io/AUCTIFEX-Bet-blocker/blocklist.json"
+    private const val EXTRA_URL =
+        "https://erelxjadei-ux.github.io/AUCTIFEX-Bet-blocker/blocklist_extra.json"
     private const val EVERY_MS = 6L * 60 * 60 * 1000
 
     private fun file(c: Context) = File(c.filesDir, "blocklist.json")
+    private fun extraFile(c: Context) = File(c.filesDir, "blocklist_extra.json")
 
     private fun prefs(c: Context) =
         c.getSharedPreferences("remote", Context.MODE_PRIVATE)
@@ -23,7 +26,6 @@ object RemoteList {
     // Loads the last downloaded list when the app starts.
     fun loadSaved(c: Context) {
         try {
-            // The list that came inside the app, plus the newest downloaded one.
             val all = ArrayList<Brand>()
             try {
                 all.addAll(parse(c.assets.open("blocklist.json").bufferedReader().use { it.readText() }))
@@ -33,6 +35,13 @@ object RemoteList {
             if (f.exists()) {
                 try {
                     all.addAll(parse(f.readText()))
+                } catch (e: Exception) {
+                }
+            }
+            val ef = extraFile(c)
+            if (ef.exists()) {
+                try {
+                    all.addAll(parse(ef.readText()))
                 } catch (e: Exception) {
                 }
             }
@@ -65,6 +74,22 @@ object RemoteList {
         return out
     }
 
+    private fun download(url: String): Pair<Int, String>? {
+        var conn: HttpURLConnection? = null
+        return try {
+            conn = URL(url).openConnection() as HttpURLConnection
+            conn.connectTimeout = 8000
+            conn.readTimeout = 8000
+            val code = conn.responseCode
+            if (code != 200) null
+            else code to conn.inputStream.bufferedReader().use { it.readText() }
+        } catch (e: Exception) {
+            null
+        } finally {
+            conn?.disconnect()
+        }
+    }
+
     // Returns "updated", "skipped", "empty", "failed" or "http <code>".
     suspend fun refresh(c: Context, force: Boolean = false): String =
         withContext(Dispatchers.IO) {
@@ -73,27 +98,31 @@ object RemoteList {
             if (!force && now - p.getLong("checked", 0L) < EVERY_MS) {
                 return@withContext "skipped"
             }
-            var conn: HttpURLConnection? = null
             try {
-                conn = URL(LIST_URL).openConnection() as HttpURLConnection
-                conn.connectTimeout = 8000
-                conn.readTimeout = 8000
-                val code = conn.responseCode
-                if (code != 200) return@withContext "http $code"
-                val text = conn.inputStream.bufferedReader().use { it.readText() }
-                val brands = parse(text)
+                val main = download(LIST_URL) ?: return@withContext "failed"
+                val brands = ArrayList(parse(main.second))
                 if (brands.isEmpty()) return@withContext "empty"
-                file(c).writeText(text)
+                file(c).writeText(main.second)
+
+                // Optional extra list (new global / regional brands).
+                val extra = download(EXTRA_URL)
+                if (extra != null) {
+                    try {
+                        brands.addAll(parse(extra.second))
+                        extraFile(c).writeText(extra.second)
+                    } catch (e: Exception) {
+                    }
+                }
+
                 Blocklist.setRemote(brands)
+                val ver = JSONObject(main.second).optInt("version", 0)
                 p.edit()
                     .putLong("checked", now)
-                    .putInt("version", JSONObject(text).optInt("version", 0))
+                    .putInt("version", ver)
                     .apply()
                 "updated"
             } catch (e: Exception) {
                 "failed"
-            } finally {
-                conn?.disconnect()
             }
         }
 }
