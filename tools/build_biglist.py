@@ -32,6 +32,9 @@ URLS = [
     HAGEZI_FULL if USE_FULL else HAGEZI_MEDIUM,
     ("https://raw.githubusercontent.com/blocklistproject/Lists/master/"
      "gambling.txt"),
+    # arkynx gambling list (small, plain domains)
+    ("https://raw.githubusercontent.com/arkynx/blocklists/main/"
+     "gambling-domains.txt"),
 ]
 UT1 = "https://dsi.ut-capitole.fr/blacklists/download/gambling.tar.gz"
 DOCS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs")
