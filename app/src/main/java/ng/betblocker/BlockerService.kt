@@ -50,6 +50,16 @@ class BlockerService : AccessibilityService() {
         }
     }
 
+    // A long list of many apps (Apps screen, storage, cache) is not this app's own page.
+    private fun isAppList(root: AccessibilityNodeInfo): Boolean {
+        val own = StringBuilder()
+        collectText(root, own, 0)
+        val t = own.toString().lowercase()
+        // This app's own pages have force stop / clear data / the service switch. Lists do not.
+        val ownPage = listOf("force stop", "clear data", "deactivate", "device admin", "use auctifex", "always-on vpn", "forget vpn", "disconnect")
+        return ownPage.none { t.contains(it) }
+    }
+
     // While a lock is active, settings screens that show this app are closed.
     private fun guardCheck() {
         if (!LockStore.anyLocked(this) || !AdminHelper.isActive(this)) return
@@ -60,6 +70,14 @@ class BlockerService : AccessibilityService() {
         collectText(root, sb, 0)
         val text = sb.toString().lowercase()
         if (!text.contains("auctifex")) return
+        // Only close screens where this app can be switched off, removed or changed.
+        // Plain lists of apps (for example Apps, storage or cache screens) only show the name, so they stay usable.
+        val risky = listOf(
+            "force stop", "clear data", "deactivate", "device admin", "accessibility", "vpn",
+            "restricted settings", "uninstall", "permissions"
+        )
+        if (risky.none { text.contains(it) }) return
+        if (text.contains("auctifex") && isAppList(root)) return
         // Lets you open VPN settings while the website filter is off.
         if (text.contains("vpn") && (!SiteFilterService.isRunning || VpnGuard.windowOpen(this))) return
         val now = System.currentTimeMillis()

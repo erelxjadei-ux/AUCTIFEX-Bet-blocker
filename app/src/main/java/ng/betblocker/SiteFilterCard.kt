@@ -178,13 +178,23 @@ fun SiteFilterCard() {
                             if (VpnGuard.alwaysOn(context)) "Always-on VPN is already on."
                             else "You have used your windows for this lock."
                     } else {
-                        try {
-                            context.startActivity(
-                                Intent(Settings.ACTION_VPN_SETTINGS)
-                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                            )
-                        } catch (e: Exception) {
+                        val tries = listOf(
+                            Intent(Settings.ACTION_VPN_SETTINGS),
+                            Intent("android.net.vpn.SETTINGS"),
+                            Intent(Settings.ACTION_WIRELESS_SETTINGS),
+                            Intent(Settings.ACTION_SETTINGS)
+                        )
+                        var opened = false
+                        for (i in tries) {
+                            try {
+                                context.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                                opened = true
+                                break
+                            } catch (e: Exception) {
+                            }
                         }
+                        testResult = if (opened) "Opened. Find VPN, tap the gear next to AUCTIFEX Bet Blocker, and switch on Always-on VPN. If it opened general Settings, search for VPN."
+                        else "Could not open Settings. Open Settings yourself and search for VPN."
                     }
                 }) { Text("Open VPN settings (Always-on)") }
                 Text(
