@@ -63,6 +63,16 @@ object LockStore {
             .filter { isLocked(c, siteId(it.name)) }
             .flatMap { it.domains }
 
+    // Brand names (6+ letters) of brands whose websites are locked. Mirror sites such as
+    // melbet-org.com are caught by the name, even when the exact address is not in any list.
+    private val TOO_COMMON = setOf("winner", "mylotto", "worldofsport", "casinoplus", "topbet", "sunbet", "easybet", "playbet", "interbet", "scorebet")
+
+    fun lockedSiteKeywords(c: Context): List<String> =
+        Blocklist.brands
+            .filter { isLocked(c, siteId(it.name)) }
+            .flatMap { it.keywords }
+            .filter { it.length >= 6 && it !in TOO_COMMON }
+
     fun lockedForMs(c: Context, brand: String): Long {
         val s = prefs(c).getLong("start_$brand", 0L)
         return if (s == 0L) 0L else maxOf(0L, now(c) - s)
