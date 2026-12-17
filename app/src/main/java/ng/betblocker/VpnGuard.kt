@@ -40,6 +40,10 @@ object VpnGuard {
     // Windows left. They come back only when no website is locked.
     fun creditsLeft(c: Context): Int {
         val p = prefs(c)
+        // One-time refill after the VPN button was changed (windows were being used up by mistake).
+        if (p.getInt("refill", 0) < 1) {
+            p.edit().putInt("credits", CREDITS).putInt("refill", 1).apply()
+        }
         if (!LockStore.anySiteLocked(c)) {
             p.edit().putInt("credits", CREDITS).apply()
             return CREDITS

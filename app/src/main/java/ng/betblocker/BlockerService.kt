@@ -56,7 +56,9 @@ class BlockerService : AccessibilityService() {
         collectText(root, own, 0)
         val t = own.toString().lowercase()
         // This app's own pages have force stop / clear data / the service switch. Lists do not.
-        val ownPage = listOf("force stop", "clear data", "deactivate", "device admin", "use auctifex", "always-on vpn", "forget vpn", "disconnect")
+        val ownPage = listOf("force stop", "deactivate", "device admin", "use auctifex", "always-on vpn", "forget vpn", "disconnect")
+        // A very long screen is a list of many apps, not this app's own page.
+        if (t.length > 1800 && !t.contains("force stop")) return true
         return ownPage.none { t.contains(it) }
     }
 
