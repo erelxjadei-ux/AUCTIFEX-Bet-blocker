@@ -97,6 +97,8 @@ fun SetupScreen(padding: PaddingValues, onDone: () -> Unit) {
     val sp = remember { context.getSharedPreferences("setup", android.content.Context.MODE_PRIVATE) }
     var step by remember { mutableStateOf(sp.getInt("step", 1).coerceIn(1, STEPS)) }
     var agreed by remember { mutableStateOf(sp.getBoolean("agreed", false)) }
+    var discA by remember { mutableStateOf(sp.getBoolean("disc_a", false)) }
+    var discV by remember { mutableStateOf(sp.getBoolean("disc_v", false)) }
     var includeInfo by remember { mutableStateOf(LockStore.includeOptional(context)) }
     var tick by remember { mutableStateOf(0) }
     LaunchedEffect(Unit) {
@@ -235,13 +237,49 @@ fun SetupScreen(padding: PaddingValues, onDone: () -> Unit) {
                     Text("Accessibility permission", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.secondary)
                     Body("The app uses the Accessibility service to notice when a locked betting app or website is opened and close it. Screen content is checked on your phone only and is never stored or sent.")
                     Body("If the switch is greyed out: Settings, Apps, AUCTIFEX Bet Blocker, three dots at the top, Allow restricted settings. Then try again.")
-                    AccessibilityCard()
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFF1A1A1D))
+                    ) {
+                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("Before you allow this", color = Color.White, fontWeight = FontWeight.Bold)
+                            Body("AUCTIFEX Bet Blocker uses Android's Accessibility service to see which app or website address is open on your screen, so it can close locked betting apps and sites.")
+                            Body("What it reads: the name of the app in front, and the web address in your browser's address bar. It does not read your messages, passwords, bank details or anything you type.")
+                            Body("Nothing it reads is stored or sent anywhere. It is checked on your phone only and then discarded.")
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Checkbox(checked = discA, onCheckedChange = {
+                                    discA = it
+                                    sp.edit().putBoolean("disc_a", it).apply()
+                                })
+                                Text("I understand and agree.", color = Color.White, style = MaterialTheme.typography.bodyMedium)
+                            }
+                        }
+                    }
+                    if (discA) AccessibilityCard()
                 }
                 8 -> {
                     Text("Website filter", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.secondary)
                     Body("Blocking betting websites uses a private on-phone connection (VPN). It sends nothing to us. You will not be able to use another VPN while a website lock is active.")
                     Body("After turning it on, open VPN settings, tap the gear next to AUCTIFEX Bet Blocker, and switch on Always-on VPN and Block connections without VPN. Do this BEFORE the last page.")
-                    SiteFilterCard()
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFF1A1A1D))
+                    ) {
+                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("Before you allow this", color = Color.White, fontWeight = FontWeight.Bold)
+                            Body("To block betting websites, the app starts a local VPN connection on your phone. It only checks the website name being looked up and refuses betting names. Your browsing is not sent to a server and is not recorded.")
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Checkbox(checked = discV, onCheckedChange = {
+                                    discV = it
+                                    sp.edit().putBoolean("disc_v", it).apply()
+                                })
+                                Text("I understand and agree.", color = Color.White, style = MaterialTheme.typography.bodyMedium)
+                            }
+                        }
+                    }
+                    if (discV) SiteFilterCard()
                 }
                 9 -> {
                     Text("Keep it running", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.secondary)
