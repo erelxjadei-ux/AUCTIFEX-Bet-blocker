@@ -27,6 +27,9 @@
   .steps { counter-reset: s; list-style:none; padding:0; margin:0; }
   .steps > li { counter-increment: s; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 16px 14px 56px; margin:12px 0; position:relative; }
   .steps > li::before { content: counter(s); position:absolute; left:14px; top:14px; width:30px; height:30px; border-radius:50%; background:var(--silver); color:#000; font-weight:700; display:flex; align-items:center; justify-content:center; }
+  .steps ol.sub { margin:6px 0 0; padding-left:20px; color:var(--soft); }
+  .steps ol.sub li { background:none; border:0; padding:2px 0; margin:0; counter-increment:none; position:static; }
+  .steps ol.sub li::before { content:none; }
   .steps ul { margin:6px 0 0; padding-left:18px; color:var(--soft); }
   .note { border-left:3px solid var(--dim); padding:6px 12px; margin:10px 0; color:var(--soft); background:#0c0c0d; border-radius:0 8px 8px 0; }
   .grid { display:grid; grid-template-columns:1fr; gap:12px; }
@@ -73,7 +76,14 @@
       <img src="img/step-02-open-file.png" alt="Downloads list with the APK" loading="lazy" onerror="this.style.display='none'"></li>
     <li><b>Allow installs from your browser.</b> If Android says it is blocked, tap Settings, switch on Allow from this source, go back and tap Install.
       <img src="img/step-03-allow-source.png" alt="Allow from this source switch" loading="lazy" onerror="this.style.display='none'"></li>
-    <li><b>If Play Protect warns you.</b> Tap More details, then Install anyway. If you see <b>"App blocked to protect your device"</b> with only a Got it button, follow the box below this list. That one cannot be skipped from the warning itself.
+    <li><b>If Play Protect warns you.</b> Tap More details, then Install anyway. If you see <b>"App blocked to protect your device"</b> with only a Got it button, do this (Google blocks it, not the app):
+      <ol class="sub">
+        <li>Tap <b>Got it</b>.</li>
+        <li>Open the <b>Play Store</b>, tap your <b>profile picture</b>, then <b>Play Protect</b>.</li>
+        <li>Tap the <b>gear icon</b> and switch <b>off</b> "Scan apps with Play Protect".</li>
+        <li>Install the app again from your Downloads.</li>
+        <li>When it is installed, switch "Scan apps with Play Protect" back <b>on</b>.</li>
+      </ol>
       <img src="img/step-04-play-protect.png" alt="Play Protect warning screen" loading="lazy" onerror="this.style.display='none'"></li>
     <li><b>Tap Open</b> when the install finishes. Allow notifications when asked.
       <img src="img/step-05-open-app.png" alt="Open button after install" loading="lazy" onerror="this.style.display='none'"></li>

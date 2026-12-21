@@ -158,6 +158,21 @@ fun SetupScreen(padding: PaddingValues, onDone: () -> Unit) {
                     Body("This guide takes about 5 minutes. Each page turns on one protection, and the next button opens when it is done.")
                     Body("The AUCTIFEX Bet Blocker blocks betting apps and websites on this phone. Once locked, a lock cannot be lifted early, so we set it up carefully.")
                     Body("Your place is saved. If you leave to change a setting, come back and you will be on the same page.")
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFF1A1A1D))
+                    ) {
+                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("Did Google Play Protect block the install?", color = Color.White, fontWeight = FontWeight.Bold)
+                            Body("If you had to switch Play Protect off to install this app, switch it back on now:")
+                            Body("1. Open the Play Store and tap your profile picture.\n2. Tap Play Protect, then the gear icon.\n3. Switch on Scan apps with Play Protect.")
+                            OutlinedButton(onClick = {
+                                val i = context.packageManager.getLaunchIntentForPackage("com.android.vending")
+                                if (i != null) launchIntent(i)
+                            }, modifier = Modifier.fillMaxWidth()) { Text("Open the Play Store") }
+                        }
+                    }
                 }
                 2 -> {
                     Text("Block betting apps and sites", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.secondary)
