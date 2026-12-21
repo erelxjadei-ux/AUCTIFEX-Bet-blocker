@@ -73,11 +73,25 @@
       <img src="img/step-02-open-file.png" alt="Downloads list with the APK" loading="lazy" onerror="this.style.display='none'"></li>
     <li><b>Allow installs from your browser.</b> If Android says it is blocked, tap Settings, switch on Allow from this source, go back and tap Install.
       <img src="img/step-03-allow-source.png" alt="Allow from this source switch" loading="lazy" onerror="this.style.display='none'"></li>
-    <li><b>If Play Protect warns you.</b> Tap More details, then Install anyway. If it blocks the install completely, open the Play Store, tap your profile picture, Play Protect, the gear icon, and switch off Scan apps with Play Protect. Install the app, then switch it back on.
-      <img src="img/step-04-play-protect.png" alt="Play Protect warning screen" onerror="this.style.display='none'"></li>
+    <li><b>If Play Protect warns you.</b> Tap More details, then Install anyway. If you see <b>"App blocked to protect your device"</b> with only a Got it button, follow the box below this list. That one cannot be skipped from the warning itself.
+      <img src="img/step-04-play-protect.png" alt="Play Protect warning screen" loading="lazy" onerror="this.style.display='none'"></li>
     <li><b>Tap Open</b> when the install finishes. Allow notifications when asked.
       <img src="img/step-05-open-app.png" alt="Open button after install" loading="lazy" onerror="this.style.display='none'"></li>
   </ol>
+
+
+  <div class="note" id="blocked"><b>Play Protect says "App blocked to protect your device"?</b>
+    <p>This is Google, not a fault in the app. Google blocks any app installed from a browser or WhatsApp that asks for the Accessibility permission, because scammers misuse it. The AUCTIFEX Bet Blocker needs Accessibility to close betting apps, so Google blocks it. Nothing in the app is harmful, and we never read your messages or bank details.</p>
+    <img src="img/play-protect-blocked.png" alt="App blocked to protect your device" loading="lazy" style="max-width:280px">
+    <ol>
+      <li>Tap <b>Got it</b>.</li>
+      <li>Open the <b>Play Store</b> app, tap your <b>profile picture</b> (top right), then <b>Play Protect</b>.</li>
+      <li>Tap the <b>gear icon</b> (top right) and switch <b>off</b> "Scan apps with Play Protect". Confirm if asked.</li>
+      <li>Go back to your Downloads and install the app again.</li>
+      <li>When the install finishes, go back and switch "Scan apps with Play Protect" <b>on</b> again.</li>
+    </ol>
+    <p><small>If you cannot switch it off (some phones or Google accounts lock this), or it still blocks after step 4, message us with your phone model and we will help. Google is changing its rules for apps outside the Play Store, so this may need a different method later.</small></p>
+  </div>
 
   <h3 id="b" style="margin-top:28px">Part 2. Allow restricted settings (do this before the setup guide)</h3>
   <ol class="steps">
@@ -120,6 +134,7 @@
   </ul>
 
   <h3 id="e" style="margin-top:28px">If something goes wrong</h3>
+  <details><summary>Play Protect says "App blocked to protect your device"</summary><p>Google blocks apps from outside the Play Store that use Accessibility. Switch off "Scan apps with Play Protect" in the Play Store (profile picture, Play Protect, gear icon), install the app, then switch it back on. Full steps are in the box under Part 1.</p></details>
   <details><summary>The accessibility switch is greyed out</summary><p>Do Part 2 (Allow restricted settings), then try again.</p></details>
   <details><summary>A betting app opens although it is locked</summary><p>Open AUCTIFEX Bet Blocker. If Blocking apps says Switched on but NOT running, go to phone Settings, Accessibility, turn AUCTIFEX Bet Blocker off and on again. This can happen after an update or after your phone closes the app. Also check Part 2 and the Tecno section.</p></details>
   <details><summary>A betting website still opens</summary><p>Check that Website filter is ON on the Home tab. Switch off Chrome's secure DNS, and set Private DNS to Off or Automatic. Close the browser tab fully and try again.</p></details>
