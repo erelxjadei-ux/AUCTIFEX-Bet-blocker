@@ -1,5 +1,5 @@
 {
- "version": 6,
+ "version": 7,
  "brands": [
   {
    "name": "DraftKings",
@@ -454,6 +454,15 @@
     "bet365.ng",
     "bet365.co.za",
     "bet365.co.ke"
+   ]
+  },
+  {
+   "name": "Reported sites",
+   "keywords": [],
+   "packages": [],
+   "domains": [
+    "bn.game",
+    "pvtkxomb.com"
    ]
   }
  ]
