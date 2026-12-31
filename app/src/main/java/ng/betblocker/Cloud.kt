@@ -4,89 +4,49 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import android.content.Intent
 import org.json.JSONArray
-import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
-import java.util.UUID
 
+/**
+ * News and the community list come from plain files on our website (GitHub Pages).
+ * Nothing is sent to any server: reports are shared by the person themselves
+ * (WhatsApp, email and so on). No database, no keys, no install tracking.
+ */
 object Cloud {
-    const val URL_BASE = "https://wjgwnwzejdxcrednoeva.supabase.co"
-    const val ANON_KEY = "sb_publishable_c8_FFrcbCAdVeAz-eDbkgg_q5stCm6-"
-
+    private const val BASE = "https://erelxjadei-ux.github.io/AUCTIFEX-Bet-blocker/"
     private const val PREFS = "cloud"
-    private const val SIX_HOURS = 6L * 60 * 60 * 1000
 
-    private fun configured() = URL_BASE.startsWith("https://")
-
-    private fun deviceId(c: Context): String {
-        val p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        var id = p.getString("device", null)
-        if (id == null) {
-            id = UUID.randomUUID().toString()
-            p.edit().putString("device", id).apply()
-        }
-        return id
-    }
-
-    private fun call(method: String, path: String, body: String?): String? {
+    private fun get(file: String): String? {
         return try {
-            val con = URL(URL_BASE + path).openConnection() as HttpURLConnection
-            con.requestMethod = method
+            val con = URL(BASE + file).openConnection() as HttpURLConnection
             con.connectTimeout = 10000
             con.readTimeout = 10000
-            con.setRequestProperty("apikey", ANON_KEY)
-            if (body != null) {
-                con.setRequestProperty("Content-Type", "application/json")
-                con.setRequestProperty("Prefer", "return=minimal")
-                con.doOutput = true
-                con.outputStream.use { it.write(body.toByteArray()) }
-            }
-            val code = con.responseCode
-            if (code in 200..299) {
-                if (method == "GET") con.inputStream.bufferedReader().readText() else ""
-            } else null
+            if (con.responseCode in 200..299) con.inputStream.bufferedReader().readText() else null
         } catch (e: Exception) {
             null
         }
     }
 
-    /** Called from App.onCreate. Counts the install and shows new announcements, at most every 6 hours. */
-        fun start(c: Context) {
-        if (!configured()) return
+    /** Called from App.onCreate and the main screen. Reads news.json and community.json now and then. */
+    fun start(c: Context) {
         val app = c.applicationContext
         val p = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val now = System.currentTimeMillis()
-        val doPing = now - p.getLong("last_run", 0L) >= SIX_HOURS
         val doNews = now - p.getLong("last_news_check", 0L) >= 30L * 60 * 1000
         val doCommunity = now - p.getLong("last_community", 0L) >= 2L * 60 * 60 * 1000
-        if (!doPing && !doNews && !doCommunity) return
+        if (!doNews && !doCommunity) return
         Thread {
             if (doCommunity) {
-                val list = call(
-                    "GET",
-                    "/rest/v1/confirmed_reports?select=name,package_name,domain&limit=300",
-                    null
-                )
+                val list = get("community.json")
                 if (list != null) {
                     p.edit().putLong("last_community", now).apply()
                     CommunityList.save(app, list)
                 }
             }
-            if (doPing) {
-                val body = JSONObject()
-                    .put("p_device", deviceId(app))
-                    .put("p_version", versionName(app))
-                    .toString()
-                val ok = call("POST", "/rest/v1/rpc/ping", body)
-                if (ok != null) p.edit().putLong("last_run", now).apply()
-            }
             if (doNews) {
-                val news = call(
-                    "GET",
-                    "/rest/v1/announcements?select=id,title,body&order=id.desc&limit=1",
-                    null
-                )
+                val news = get("news.json")
                 if (news != null) {
                     p.edit().putLong("last_news_check", now).apply()
                     showNews(app, news)
@@ -94,10 +54,6 @@ object Cloud {
             }
         }.start()
     }
-
-    private fun versionName(c: Context): String = try {
-        c.packageManager.getPackageInfo(c.packageName, 0).versionName ?: ""
-    } catch (e: Exception) { "" }
 
     private fun showNews(c: Context, json: String) {
         try {
@@ -123,17 +79,27 @@ object Cloud {
         } catch (e: Exception) { }
     }
 
-    /** Runs on the caller's thread: call from a background thread. Returns true if sent. */
+    /** Opens the share sheet with the report written out, so the person sends it themselves. */
     fun sendReport(c: Context, kind: String, name: String, pkg: String, domain: String, note: String): Boolean {
-        if (!configured()) return false
-        val body = JSONObject()
-            .put("kind", kind)
-            .put("name", name.take(100))
-            .put("package_name", pkg.take(200))
-            .put("domain", domain.take(200))
-            .put("note", note.take(500))
-            .put("device_id", deviceId(c))
-            .toString()
-        return call("POST", "/rest/v1/reports", body) != null
+        return try {
+            val text = buildString {
+                append("AUCTIFEX Bet Blocker report\n")
+                append("Type: ").append(kind).append('\n')
+                if (name.isNotBlank()) append("Name: ").append(name.take(100)).append('\n')
+                if (pkg.isNotBlank()) append("App package: ").append(pkg.take(200)).append('\n')
+                if (domain.isNotBlank()) append("Website: ").append(domain.take(200)).append('\n')
+                if (note.isNotBlank()) append("Note: ").append(note.take(500)).append('\n')
+            }
+            val send = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_SUBJECT, "Bet Blocker report")
+                putExtra(Intent.EXTRA_TEXT, text)
+            }
+            val chooser = Intent.createChooser(send, "Send report with").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            c.applicationContext.startActivity(chooser)
+            true
+        } catch (e: Exception) {
+            false
+        }
     }
-} 
+}

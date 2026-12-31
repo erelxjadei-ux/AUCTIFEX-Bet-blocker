@@ -59,7 +59,7 @@ class ReportActivity : ComponentActivity() {
                 modifier = Modifier.fillMaxWidth(), singleLine = true)
             OutlinedTextField(note, { if (it.length <= 500) note = it }, label = { Text("Note (optional)") },
                 modifier = Modifier.fillMaxWidth(), minLines = 3)
-            Text("Nothing personal is sent: only what you type here plus a random install number.",
+            Text("Nothing is sent by the app. Tap Send report, then pick WhatsApp, email or any other app to send what you typed.",
                 style = MaterialTheme.typography.bodySmall)
             if (status.isNotEmpty()) Text(status)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -70,21 +70,21 @@ class ReportActivity : ComponentActivity() {
                             status = "Please fill in at least a name, package or website."
                         } else {
                             busy = true
-                            status = "Sending..."
+                            status = "Opening your share list..."
                             val app = applicationContext
                             Thread {
                                 val ok = Cloud.sendReport(app, kind, name.trim(), pkg.trim(), domain.trim(), note.trim())
                                 runOnUiThread {
                                     busy = false
                                     if (ok) {
-                                        status = "Sent. Thank you!"
+                                        status = "Thank you! Pick an app to send it."
                                         name = ""; pkg = ""; domain = ""; note = ""
-                                    } else status = "Could not send. Check your internet and try again."
+                                    } else status = "Could not open the share list. Please try again."
                                 }
                             }.start()
                         }
                     }
-                ) { Text("Send") }
+                ) { Text("Send report") }
                 OutlinedButton(onClick = onClose) { Text("Back") }
             }
         }

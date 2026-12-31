@@ -3,7 +3,7 @@ package ng.betblocker
 import android.content.Context
 import org.json.JSONArray
 
-// Apps and websites that at least 3 different phones reported as missing.
+// Apps and websites we confirmed as missing, from community.json on our website.
 // Every entry is checked again here before it is used.
 object CommunityList {
     const val PREFIX = "Community: "
@@ -17,7 +17,7 @@ object CommunityList {
         LockStore.applyMaster(c)
     }
 
-    // Called from Cloud with the answer of the confirmed_reports view.
+    // Called from Cloud with the contents of community.json.
     fun save(c: Context, json: String) {
         val list = parse(c, json)
         prefs(c).edit().putString("json", json).apply()
